@@ -26,6 +26,8 @@ module.exports = {
   // jsdom + API Web natives de Node (fetch, TextEncoder, streams…) nécessaires à MSW
   testEnvironment: 'jest-fixed-jsdom',
   testMatch: ['<rootDir>/src/**/*.test.{js,jsx,ts,tsx}'],
+  // En CI (cache Babel vide + instrumentation de couverture), le premier rendu d'un fichier peut dépasser 5 s.
+  testTimeout: 15000,
   // Certaines dépendances de MSW ne sont publiées qu'en ESM (.mjs) : elles doivent passer par Babel
   transformIgnorePatterns: ['/node_modules/(?!(until-async/|.+\\.mjs$))'],
   transform: {
