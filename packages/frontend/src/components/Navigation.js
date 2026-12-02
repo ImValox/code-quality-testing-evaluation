@@ -28,8 +28,8 @@ const Navigation = ({ onLogout }) => {
   })();
 
   return (
-    <nav className="mb-6 flex items-center justify-between gap-4 rounded-card bg-ink px-4 py-3">
-      <div className="flex gap-2">
+    <nav className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-ink px-4 py-3">
+      <div className="flex flex-1 gap-2">
         <NavLink className={linkClasses} to="/users">
           Users
         </NavLink>
@@ -37,12 +37,11 @@ const Navigation = ({ onLogout }) => {
           Products
         </NavLink>
       </div>
-      <div className="flex items-center gap-4">
-        <span className="text-white">{greeting}</span>
-        <Button onClick={handleLogout} variant="danger">
-          Logout
-        </Button>
-      </div>
+      {/* Sur mobile, la salutation passe sous les liens pour laisser la place au bouton. */}
+      <span className="order-last w-full text-sm text-white sm:order-none sm:w-auto sm:text-base">{greeting}</span>
+      <Button onClick={handleLogout} variant="danger">
+        Logout
+      </Button>
     </nav>
   );
 };

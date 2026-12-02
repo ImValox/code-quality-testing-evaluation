@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 font-semibold no-underline transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 font-semibold no-underline transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60';
 
 const variants = {
   danger: 'bg-danger text-white hover:bg-danger-hover',

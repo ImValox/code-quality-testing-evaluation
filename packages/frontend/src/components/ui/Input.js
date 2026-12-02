@@ -4,7 +4,7 @@ import { useId } from 'react';
 import FieldError from '../FieldError';
 
 export const fieldClasses =
-  'w-full rounded-control border border-solid border-line-field bg-surface px-3 py-2 text-ink placeholder:text-ink-muted aria-[invalid=true]:border-danger';
+  'min-h-11 w-full rounded-control border border-solid border-line-field bg-surface px-3 py-2 text-ink placeholder:text-ink-muted aria-[invalid=true]:border-danger';
 
 // Champ libellé : le message d'erreur est relié au champ (aria-describedby) et le marque invalide.
 const Input = ({ className = '', error, hideLabel = false, label, ...props }) => {
