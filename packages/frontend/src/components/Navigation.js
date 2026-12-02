@@ -2,11 +2,12 @@ import PropTypes from 'prop-types';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import { logout } from '../services/api';
+import ThemeToggle from './ThemeToggle';
 import Button from './ui/Button';
 
 const linkClasses = ({ isActive }) =>
-  `rounded-control px-3 py-1.5 font-semibold text-white no-underline hover:bg-white/10 hover:no-underline ${
-    isActive ? 'bg-white/15' : ''
+  `rounded-control px-2 py-1.5 font-semibold text-on-nav no-underline hover:bg-on-nav/10 hover:no-underline sm:px-3 ${
+    isActive ? 'bg-on-nav/15' : ''
   }`;
 
 const Navigation = ({ onLogout }) => {
@@ -28,7 +29,7 @@ const Navigation = ({ onLogout }) => {
   })();
 
   return (
-    <nav className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-ink px-4 py-3">
+    <nav className="mb-6 flex flex-wrap items-center gap-2 rounded-card bg-nav px-4 py-3 sm:gap-x-4">
       <div className="flex flex-1 gap-2">
         <NavLink className={linkClasses} to="/users">
           Users
@@ -38,10 +39,13 @@ const Navigation = ({ onLogout }) => {
         </NavLink>
       </div>
       {/* Sur mobile, la salutation passe sous les liens pour laisser la place au bouton. */}
-      <span className="order-last w-full text-sm text-white sm:order-none sm:w-auto sm:text-base">{greeting}</span>
-      <Button onClick={handleLogout} variant="danger">
-        Logout
-      </Button>
+      <span className="order-last w-full text-sm text-on-nav sm:order-none sm:w-auto sm:text-base">{greeting}</span>
+      <div className="flex gap-2">
+        <ThemeToggle />
+        <Button onClick={handleLogout} variant="danger">
+          Logout
+        </Button>
+      </div>
     </nav>
   );
 };
