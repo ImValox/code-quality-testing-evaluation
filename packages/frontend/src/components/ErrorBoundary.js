@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import reloadPage from '../utils/reloadPage';
+import Button from './ui/Button';
 
 const haveKeysChanged = (previous = [], next = []) =>
   previous.length !== next.length || previous.some((key, index) => !Object.is(key, next[index]));
@@ -48,21 +49,20 @@ class ErrorBoundary extends React.Component {
     const showDetails = process.env.NODE_ENV !== 'production';
 
     return (
-      <div className="m-5 rounded border border-solid border-[#c62828] bg-[#ffebee] p-5" role="alert">
+      <div
+        className="flex flex-col items-start gap-3 rounded-card border border-solid border-danger bg-danger-soft p-5"
+        role="alert"
+      >
         <h2>{isSection ? `${this.props.name} could not be displayed` : 'Something went wrong!'}</h2>
         <p>
           {isSection
             ? 'The rest of the application still works. You can try again or go to another page.'
             : 'The application ran into an unexpected problem. Reloading the page usually fixes it.'}
         </p>
-        {showDetails && <pre className="whitespace-pre-wrap text-[#b71c1c]">{this.state.error.toString()}</pre>}
-        <button
-          className="cursor-pointer rounded border-none bg-[#c62828] px-4 py-2 text-white"
-          onClick={isSection ? this.reset : reloadPage}
-          type="button"
-        >
+        {showDetails && <pre className="whitespace-pre-wrap text-sm text-danger">{this.state.error.toString()}</pre>}
+        <Button onClick={isSection ? this.reset : reloadPage} variant="danger">
           {isSection ? 'Try again' : 'Reload Page'}
-        </button>
+        </Button>
       </div>
     );
   }

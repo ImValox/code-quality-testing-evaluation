@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import StockMeter from '../components/StockMeter';
+import Alert from '../components/ui/Alert';
+import { buttonClasses } from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Input from '../components/ui/Input';
+import Select from '../components/ui/Select';
 import { getProducts } from '../services/api';
 
 const ProductList = () => {
@@ -104,133 +110,58 @@ const ProductList = () => {
   }, [products, searchTerm, priceFilter, stockFilter]);
 
   return (
-    <div style={{ padding: '20px' }}>
-      <div
-        style={{
-          alignItems: 'center',
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginBottom: '20px'
-        }}
-      >
+    <section>
+      <div className="mb-5 flex items-center justify-between gap-4">
         <h2>Products</h2>
-        <Link
-          style={{
-            backgroundColor: '#2e7d32',
-            borderRadius: '4px',
-            color: 'white',
-            padding: '10px 20px',
-            textDecoration: 'none'
-          }}
-          to="/add-product"
-        >
+        <Link className={buttonClasses('primary')} to="/add-product">
           Add Product
         </Link>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          marginBottom: '20px'
-        }}
-      >
-        <input
-          aria-label="Search products"
+      <div className="mb-5 flex gap-3">
+        <Input
+          className="flex-1"
+          hideLabel
+          label="Search products"
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search products..."
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            flex: 1,
-            padding: '8px'
-          }}
           type="text"
           value={searchTerm}
         />
-
-        <select
-          aria-label="Filter by price"
-          onChange={(e) => setPriceFilter(e.target.value)}
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            padding: '8px'
-          }}
-          value={priceFilter}
-        >
+        <Select hideLabel label="Filter by price" onChange={(e) => setPriceFilter(e.target.value)} value={priceFilter}>
           <option value="">All Prices</option>
           <option value="low">Low (&lt; $50)</option>
           <option value="medium">Medium ($50 - $100)</option>
           <option value="high">High (&gt; $100)</option>
-        </select>
-
-        <select
-          aria-label="Filter by stock"
-          onChange={(e) => setStockFilter(e.target.value)}
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            padding: '8px'
-          }}
-          value={stockFilter}
-        >
+        </Select>
+        <Select hideLabel label="Filter by stock" onChange={(e) => setStockFilter(e.target.value)} value={stockFilter}>
           <option value="">All Stock</option>
           <option value="out">Out of Stock</option>
           <option value="low">Low Stock</option>
           <option value="available">Available</option>
-        </select>
+        </Select>
       </div>
 
       {error && (
-        <div
-          style={{
-            backgroundColor: '#ffebee',
-            borderRadius: '4px',
-            color: '#b71c1c',
-            marginBottom: '20px',
-            padding: '10px'
-          }}
-        >
-          {error}
+        <div className="mb-5">
+          <Alert>{error}</Alert>
         </div>
       )}
 
-      <div
-        style={{
-          display: 'grid',
-          gap: '20px',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))'
-        }}
-      >
+      <ul className="grid list-none grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5 p-0">
         {filteredProducts.map((product) => (
-          <div
-            key={product.id}
-            style={{
-              backgroundColor: 'white',
-              border: '1px solid #ddd',
-              borderRadius: '8px',
-              padding: '15px'
-            }}
-          >
-            <h3 style={{ margin: '0 0 10px 0' }}>{product.name}</h3>
-            <p style={{ color: '#666', margin: '5px 0' }}>Price: ${product.price}</p>
-            <p
-              style={{
-                color: product.stock > 0 ? '#2e7d32' : '#c62828',
-                margin: '5px 0'
-              }}
-            >
-              Stock: {product.stock}
-            </p>
-          </div>
+          <Card as="li" className="flex flex-col gap-2" key={product.id}>
+            <h3>{product.name}</h3>
+            <p className="tabular-nums text-ink-muted">Price: ${product.price}</p>
+            <StockMeter status={product.stockStatus} stock={product.stock} />
+          </Card>
         ))}
-      </div>
+      </ul>
 
       {filteredProducts.length === 0 && (
-        <p style={{ color: '#666', textAlign: 'center' }}>No products found matching your criteria</p>
+        <p className="text-center text-ink-muted">No products found matching your criteria</p>
       )}
-    </div>
+    </section>
   );
 };
 
