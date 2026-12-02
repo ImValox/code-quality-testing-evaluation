@@ -1,7 +1,7 @@
 const LoadingSpinner = () => {
   return (
     <div className="flex size-full items-center justify-center">
-      <div className="h-[50px] w-[50px] animate-spin rounded-full border-[5px] border-solid border-[#f3f3f3] border-t-[#3498db]"></div>
+      <div className="size-12 animate-spin rounded-full border-[5px] border-solid border-line border-t-brand motion-reduce:animate-none"></div>
     </div>
   );
 };
