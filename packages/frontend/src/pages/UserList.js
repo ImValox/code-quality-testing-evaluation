@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Input from '../components/ui/Input';
+import Select from '../components/ui/Select';
 import { getUsers } from '../services/api';
 
 const UserList = () => {
@@ -155,132 +160,71 @@ const UserList = () => {
   }, [users, searchTerm, joinedFilter, searchUsers, sortUsers]);
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h2 style={{ marginBottom: '20px' }}>Users</h2>
+    <section>
+      <h2 className="mb-5">Users</h2>
 
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          marginBottom: '20px'
-        }}
-      >
-        <input
-          aria-label="Search users"
+      <div className="mb-5 flex gap-3">
+        <Input
+          className="flex-1"
+          hideLabel
+          label="Search users"
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search users..."
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            flex: 1,
-            padding: '8px'
-          }}
           type="text"
           value={searchTerm}
         />
-
-        <select
-          aria-label="Filter by join date"
+        <Select
+          hideLabel
+          label="Filter by join date"
           onChange={(e) => setJoinedFilter(e.target.value)}
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            padding: '8px'
-          }}
           value={joinedFilter}
         >
           <option value="">All Users</option>
           <option value="week">Joined this week</option>
           <option value="month">Joined this month</option>
           <option value="older">Joined earlier</option>
-        </select>
-
-        <select
-          aria-label="Sort users"
-          onChange={(e) => setSortField(e.target.value)}
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            padding: '8px'
-          }}
-          value={sortField}
-        >
+        </Select>
+        <Select hideLabel label="Sort users" onChange={(e) => setSortField(e.target.value)} value={sortField}>
           <option value="name">Sort by Name</option>
           <option value="username">Sort by Username</option>
           <option value="joined">Sort by Join Date</option>
-        </select>
-
-        <button
+        </Select>
+        <Button
+          className="self-end"
           onClick={() => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-          style={{
-            backgroundColor: 'white',
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            padding: '8px'
-          }}
+          title={sortDirection === 'asc' ? 'Ascending order' : 'Descending order'}
+          variant="secondary"
         >
           {sortDirection === 'asc' ? '↑' : '↓'}
-        </button>
+        </Button>
       </div>
 
       {error && (
-        <div
-          style={{
-            backgroundColor: '#ffebee',
-            borderRadius: '4px',
-            color: '#b71c1c',
-            marginBottom: '20px',
-            padding: '10px'
-          }}
-        >
-          {error}
+        <div className="mb-5">
+          <Alert>{error}</Alert>
         </div>
       )}
 
-      <div
-        style={{
-          display: 'grid',
-          gap: '15px'
-        }}
-      >
+      <ul className="grid list-none gap-4 p-0">
         {filteredUsers.map((user) => (
-          <div
-            key={user.id}
-            style={{
-              alignItems: 'center',
-              backgroundColor: 'white',
-              border: '1px solid #ddd',
-              borderRadius: '8px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              padding: '15px'
-            }}
-          >
+          <Card as="li" className="flex items-center justify-between gap-4" key={user.id}>
             <div>
-              <h3 style={{ margin: '0 0 5px 0' }}>
+              <h3>
                 {user.firstname} {user.lastname}
               </h3>
-              <p style={{ color: '#666', margin: '0' }}>@{user.username}</p>
+              <p className="text-ink-muted">@{user.username}</p>
             </div>
-            <div
-              style={{
-                backgroundColor: '#e3f2fd',
-                borderRadius: '4px',
-                fontSize: '0.9em',
-                padding: '5px 10px'
-              }}
-            >
+            <p className="rounded-control bg-brand-soft px-3 py-1 text-sm tabular-nums text-brand-hover">
               Joined: {new Date(user.created_at).toLocaleDateString()}
-            </div>
-          </div>
+            </p>
+          </Card>
         ))}
-      </div>
+      </ul>
 
       {filteredUsers.length === 0 && (
-        <p style={{ color: '#666', textAlign: 'center' }}>No users found matching your criteria</p>
+        <p className="text-center text-ink-muted">No users found matching your criteria</p>
       )}
-    </div>
+    </section>
   );
 };
 

@@ -1,9 +1,19 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import FieldError from '../components/FieldError';
+import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
+import Card from '../components/ui/Card';
+import Input from '../components/ui/Input';
 import { registerUser } from '../services/api';
 import { validateUser } from '../utils/validation';
+
+const fields = [
+  { label: 'First Name', name: 'firstname', type: 'text' },
+  { label: 'Last Name', name: 'lastname', type: 'text' },
+  { label: 'Username', name: 'username', type: 'text' },
+  { label: 'Password', name: 'password', type: 'password' }
+];
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -36,132 +46,28 @@ const Register = () => {
   };
 
   return (
-    <div
-      style={{
-        borderRadius: '8px',
-        boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-        margin: '0 auto',
-        maxWidth: '400px',
-        padding: '20px'
-      }}
-    >
-      <h2 style={{ marginBottom: '20px', textAlign: 'center' }}>Register</h2>
-      {error && (
-        <div
-          style={{
-            backgroundColor: '#ffebee',
-            borderRadius: '4px',
-            color: '#b71c1c',
-            marginBottom: '10px',
-            padding: '10px'
-          }}
-        >
-          {error}
-        </div>
-      )}
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '15px'
-        }}
-      >
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-          First Name
-          <input
-            aria-describedby={fieldErrors.firstname ? 'register-firstname-error' : undefined}
-            aria-invalid={Boolean(fieldErrors.firstname)}
-            name="firstname"
+    <Card className="mx-auto max-w-md">
+      <h2 className="mb-5 text-center">Register</h2>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        {error && <Alert>{error}</Alert>}
+        {fields.map(({ label, name, type }) => (
+          <Input
+            error={fieldErrors[name]}
+            key={name}
+            label={label}
+            name={name}
             onChange={handleChange}
-            placeholder="First Name"
-            style={{
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              padding: '8px'
-            }}
-            type="text"
-            value={formData.firstname}
+            placeholder={label}
+            type={type}
+            value={formData[name]}
           />
-        </label>
-        {fieldErrors.firstname && <FieldError id="register-firstname-error" message={fieldErrors.firstname} />}
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-          Last Name
-          <input
-            aria-describedby={fieldErrors.lastname ? 'register-lastname-error' : undefined}
-            aria-invalid={Boolean(fieldErrors.lastname)}
-            name="lastname"
-            onChange={handleChange}
-            placeholder="Last Name"
-            style={{
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              padding: '8px'
-            }}
-            type="text"
-            value={formData.lastname}
-          />
-        </label>
-        {fieldErrors.lastname && <FieldError id="register-lastname-error" message={fieldErrors.lastname} />}
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-          Username
-          <input
-            aria-describedby={fieldErrors.username ? 'register-username-error' : undefined}
-            aria-invalid={Boolean(fieldErrors.username)}
-            name="username"
-            onChange={handleChange}
-            placeholder="Username"
-            style={{
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              padding: '8px'
-            }}
-            type="text"
-            value={formData.username}
-          />
-        </label>
-        {fieldErrors.username && <FieldError id="register-username-error" message={fieldErrors.username} />}
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-          Password
-          <input
-            aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
-            aria-invalid={Boolean(fieldErrors.password)}
-            name="password"
-            onChange={handleChange}
-            placeholder="Password"
-            style={{
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              padding: '8px'
-            }}
-            type="password"
-            value={formData.password}
-          />
-        </label>
-        {fieldErrors.password && <FieldError id="register-password-error" message={fieldErrors.password} />}
-        <button
-          style={{
-            backgroundColor: '#2e7d32',
-            border: 'none',
-            borderRadius: '4px',
-            color: 'white',
-            cursor: 'pointer',
-            padding: '10px'
-          }}
-          type="submit"
-        >
-          Register
-        </button>
+        ))}
+        <Button type="submit">Register</Button>
       </form>
-      <p
-        style={{
-          marginTop: '20px',
-          textAlign: 'center'
-        }}
-      >
+      <p className="mt-5 text-center">
         Already have an account? <Link to="/login">Login</Link>
       </p>
-    </div>
+    </Card>
   );
 };
 

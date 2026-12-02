@@ -1,7 +1,13 @@
 import PropTypes from 'prop-types';
-import { Link, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 import { logout } from '../services/api';
+import Button from './ui/Button';
+
+const linkClasses = ({ isActive }) =>
+  `rounded-control px-3 py-1.5 font-semibold text-white no-underline hover:bg-white/10 hover:no-underline ${
+    isActive ? 'bg-white/15' : ''
+  }`;
 
 const Navigation = ({ onLogout }) => {
   const navigate = useNavigate();
@@ -22,20 +28,20 @@ const Navigation = ({ onLogout }) => {
   })();
 
   return (
-    <nav className="mb-5 flex items-center justify-between bg-[#333] p-2.5">
-      <div>
-        <Link className="mr-5 text-white no-underline" to="/users">
+    <nav className="mb-6 flex items-center justify-between gap-4 rounded-card bg-ink px-4 py-3">
+      <div className="flex gap-2">
+        <NavLink className={linkClasses} to="/users">
           Users
-        </Link>
-        <Link className="text-white no-underline" to="/products">
+        </NavLink>
+        <NavLink className={linkClasses} to="/products">
           Products
-        </Link>
+        </NavLink>
       </div>
-      <div className="flex items-center">
-        <span className="mr-5 text-white">{greeting}</span>
-        <button className="cursor-pointer rounded border-none bg-[#c62828] px-4 py-2 text-white" onClick={handleLogout}>
+      <div className="flex items-center gap-4">
+        <span className="text-white">{greeting}</span>
+        <Button onClick={handleLogout} variant="danger">
           Logout
-        </button>
+        </Button>
       </div>
     </nav>
   );
