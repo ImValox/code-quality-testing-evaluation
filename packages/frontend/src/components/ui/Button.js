@@ -4,8 +4,8 @@ const base =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 py-2 font-semibold no-underline transition-colors hover:no-underline disabled:cursor-not-allowed disabled:opacity-60';
 
 const variants = {
-  danger: 'bg-danger text-white hover:bg-danger-hover',
-  primary: 'bg-brand text-white hover:bg-brand-hover',
+  danger: 'bg-danger text-on-danger hover:bg-danger-hover',
+  primary: 'bg-brand text-on-brand hover:bg-brand-hover',
   secondary: 'border border-solid border-line-field bg-surface text-ink hover:bg-paper'
 };
 

@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Navigation from './components/Navigation';
 import ProtectedRoute from './components/ProtectedRoute';
 import SectionBoundary from './components/SectionBoundary';
+import ThemeToggle from './components/ThemeToggle';
 import AddProduct from './pages/AddProduct';
 import DesignSystem from './pages/DesignSystem';
 import Login from './pages/Login';
@@ -32,10 +33,14 @@ function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <div className="mx-auto min-h-screen max-w-5xl px-4 py-6">
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <SectionBoundary name="Navigation">
               <Navigation onLogout={refreshAuth} />
             </SectionBoundary>
+          ) : (
+            <div className="mb-6 flex justify-end">
+              <ThemeToggle />
+            </div>
           )}
           <main>
             <Routes>

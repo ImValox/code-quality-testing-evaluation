@@ -14,16 +14,18 @@ const colorRoles = {
   danger: 'Destructive actions, errors',
   ink: 'Text and navigation',
   line: 'Dividers and field borders',
+  nav: 'Navigation bar',
+  'on-brand': 'Text on brand buttons',
   paper: 'Page background',
   surface: 'Cards and fields',
   warning: 'Low stock'
 };
 
-const swatches = Object.entries(tokens.colors).flatMap(([name, value]) =>
-  typeof value === 'string'
-    ? [{ hex: value, name }]
-    : Object.entries(value).map(([shade, hex]) => ({ hex, name: shade === 'DEFAULT' ? name : `${name}-${shade}` }))
-);
+const swatches = Object.keys(tokens.themes.light).map((name) => ({
+  dark: tokens.themes.dark[name],
+  light: tokens.themes.light[name],
+  name
+}));
 
 const typeScale = [
   { className: 'text-3xl font-bold tracking-tight', label: 'Heading 1, 30px bold' },
@@ -52,18 +54,23 @@ const DesignSystem = () => (
       <h1>Design system</h1>
       <p className="max-w-prose text-ink-muted">
         The colors, type and components used across the product management app. Every text color meets the WCAG AA
-        contrast ratio on the background it is used with.
+        contrast ratio on the background it is used with, in the light and the dark theme.
       </p>
     </header>
 
     <Section title="Colors">
       <ul className="grid list-none grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4 p-0">
-        {swatches.map(({ hex, name }) => (
+        {swatches.map(({ dark, light, name }) => (
           <li className="overflow-hidden rounded-card border border-solid border-line bg-surface" key={name}>
-            <div className="h-16 border-0 border-b border-solid border-line" style={{ backgroundColor: hex }} />
+            <div
+              className="h-16 border-0 border-b border-solid border-line"
+              style={{ backgroundColor: `rgb(var(--color-${name}))` }}
+            />
             <div className="p-3">
               <p className="font-semibold">{name}</p>
-              <p className="text-sm tabular-nums text-ink-muted">{hex}</p>
+              <p className="text-sm tabular-nums text-ink-muted">
+                Light {light}, dark {dark}
+              </p>
               {colorRoles[name] && <p className="text-sm text-ink-muted">{colorRoles[name]}</p>}
             </div>
           </li>

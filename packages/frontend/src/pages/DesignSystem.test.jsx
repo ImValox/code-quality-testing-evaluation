@@ -14,12 +14,11 @@ describe('DesignSystem page', () => {
     expect(within(colors).getByText('brand')).toBeInTheDocument();
     expect(within(colors).getByText('brand-soft')).toBeInTheDocument();
     expect(within(colors).getByText('paper')).toBeInTheDocument();
-    expect(within(colors).getByText(tokens.colors.brand.DEFAULT)).toBeInTheDocument();
+    expect(
+      within(colors).getByText(`Light ${tokens.themes.light.brand}, dark ${tokens.themes.dark.brand}`)
+    ).toBeInTheDocument();
     expect(within(colors).getByText('Main actions, available stock')).toBeInTheDocument();
-    const swatchCount = Object.values(tokens.colors).reduce(
-      (count, value) => count + (typeof value === 'string' ? 1 : Object.keys(value).length),
-      0
-    );
+    const swatchCount = Object.keys(tokens.themes.light).length;
     expect(within(colors).getAllByRole('listitem')).toHaveLength(swatchCount);
   });
 
