@@ -7,7 +7,7 @@ import { server } from '../test/mocks/server';
 import { renderWithRouter } from '../test/utils';
 import Register from './Register';
 
-const newUser = { firstname: 'Grace', lastname: 'Hopper', password: 'cobol1959', username: 'grace' };
+const newUser = { firstname: 'Grace', lastname: 'Hopper', password: 'Cobol1959', username: 'grace' };
 
 const fillForm = async (user) => {
   await user.type(screen.getByPlaceholderText('First Name'), newUser.firstname);

@@ -70,7 +70,7 @@ describe('Authentication flow', () => {
       await user.type(screen.getByPlaceholderText('First Name'), 'Grace');
       await user.type(screen.getByPlaceholderText('Last Name'), 'Hopper');
       await user.type(screen.getByPlaceholderText('Username'), 'grace');
-      await user.type(screen.getByPlaceholderText('Password'), 'cobol1959');
+      await user.type(screen.getByPlaceholderText('Password'), 'Cobol1959');
       await user.click(screen.getByRole('button', { name: 'Register' }));
 
       expect(await screen.findByRole('heading', { name: products[0].name })).toBeInTheDocument();

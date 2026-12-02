@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import FieldError from '../components/FieldError';
 import { registerUser } from '../services/api';
+import { validateUser } from '../utils/validation';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -11,10 +13,15 @@ const Register = () => {
     username: ''
   });
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const { errors, isValid } = validateUser(formData);
+    setFieldErrors(errors);
+    if (!isValid) return;
+
     try {
       await registerUser(formData);
       navigate('/products');
@@ -63,6 +70,8 @@ const Register = () => {
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           First Name
           <input
+            aria-describedby={fieldErrors.firstname ? 'register-firstname-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.firstname)}
             name="firstname"
             onChange={handleChange}
             placeholder="First Name"
@@ -75,9 +84,12 @@ const Register = () => {
             value={formData.firstname}
           />
         </label>
+        {fieldErrors.firstname && <FieldError id="register-firstname-error" message={fieldErrors.firstname} />}
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           Last Name
           <input
+            aria-describedby={fieldErrors.lastname ? 'register-lastname-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.lastname)}
             name="lastname"
             onChange={handleChange}
             placeholder="Last Name"
@@ -90,9 +102,12 @@ const Register = () => {
             value={formData.lastname}
           />
         </label>
+        {fieldErrors.lastname && <FieldError id="register-lastname-error" message={fieldErrors.lastname} />}
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           Username
           <input
+            aria-describedby={fieldErrors.username ? 'register-username-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.username)}
             name="username"
             onChange={handleChange}
             placeholder="Username"
@@ -105,9 +120,12 @@ const Register = () => {
             value={formData.username}
           />
         </label>
+        {fieldErrors.username && <FieldError id="register-username-error" message={fieldErrors.username} />}
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           Password
           <input
+            aria-describedby={fieldErrors.password ? 'register-password-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.password)}
             name="password"
             onChange={handleChange}
             placeholder="Password"
@@ -120,6 +138,7 @@ const Register = () => {
             value={formData.password}
           />
         </label>
+        {fieldErrors.password && <FieldError id="register-password-error" message={fieldErrors.password} />}
         <button
           style={{
             backgroundColor: '#2e7d32',

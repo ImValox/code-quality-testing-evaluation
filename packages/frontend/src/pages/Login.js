@@ -12,6 +12,10 @@ const Login = ({ onLogin }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!username.trim() || !password) {
+      setError('Username and password are required');
+      return;
+    }
     try {
       await loginUser(username, password);
       onLogin();
