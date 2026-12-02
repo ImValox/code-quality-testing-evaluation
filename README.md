@@ -175,6 +175,25 @@ npm run lighthouse
 
 Les rapports HTML générés (`.lighthouseci/reports/*.report.html`) s'ouvrent directement dans un navigateur. Le dossier `.lighthouseci/` est ignoré par Git et Prettier.
 
+## Design system (frontend)
+
+L'interface du frontend repose sur un design system Tailwind. La page de démonstration est accessible sans connexion sur **`/design-system`** (`npm start` puis http://localhost:3000/design-system).
+
+- **Tokens** : `packages/frontend/src/design/tokens.js` est la source unique des couleurs, rayons et polices. `tailwind.config.js` les injecte dans `theme.extend`, et la page de démonstration les affiche. Tous les couples texte/fond utilisés respectent le contraste WCAG AA (4,5:1 minimum, 5,37:1 pour le plus faible).
+
+  | Token                 | Valeur                | Rôle                                  |
+  | --------------------- | --------------------- | ------------------------------------- |
+  | `brand`               | `#1f6f4a`             | Actions principales, stock disponible |
+  | `danger`              | `#b3261e`             | Actions destructives, erreurs         |
+  | `warning`             | `#8a5a00`             | Stock faible                          |
+  | `ink` / `ink-muted`   | `#1d2a3a` / `#4a5866` | Texte, navigation / texte secondaire  |
+  | `paper` / `surface`   | `#f5f7f6` / `#ffffff` | Fond de page / cartes et champs       |
+  | `line` / `line-field` | `#d4dbd7` / `#7d8a83` | Séparateurs / contours des champs     |
+
+- **Typographie** : pile de polices système (aucune police web à charger), échelle des titres définie dans `src/styles/index.css`, et chiffres tabulaires (`tabular-nums`) pour les prix et les stocks.
+- **Composants de base** (`src/components/ui/`) : `Button` (variantes `primary`, `secondary`, `danger`, et `buttonClasses()` pour styler un lien), `Input` et `Select` (libellé relié au champ, erreur reliée via `aria-describedby`), `Card` et `Alert`. `StockMeter` affiche le niveau de stock d'un produit.
+- Le preflight Tailwind est réactivé. Les pages n'utilisent plus de styles inline, sauf pour deux valeurs calculées : la largeur de la jauge de stock et la couleur des échantillons de la démo.
+
 ## Git Requirements (Mandatory)
 
 > [!IMPORTANT]

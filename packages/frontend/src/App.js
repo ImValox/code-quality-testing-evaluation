@@ -6,6 +6,7 @@ import Navigation from './components/Navigation';
 import ProtectedRoute from './components/ProtectedRoute';
 import SectionBoundary from './components/SectionBoundary';
 import AddProduct from './pages/AddProduct';
+import DesignSystem from './pages/DesignSystem';
 import Login from './pages/Login';
 import ProductList from './pages/ProductList';
 import Register from './pages/Register';
@@ -23,11 +24,6 @@ function App() {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
-  const theme = {
-    primary: '#333',
-    secondary: Math.random() > 0.5 ? '#f5f5f5' : '#f6f6f6'
-  };
-
   const refreshAuth = React.useCallback(() => {
     setIsAuthenticated(!!localStorage.getItem('token'));
   }, []);
@@ -35,12 +31,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <div
-          style={{
-            backgroundColor: theme.secondary,
-            padding: '20px'
-          }}
-        >
+        <div className="mx-auto min-h-screen max-w-5xl px-4 py-6">
           {isAuthenticated && (
             <SectionBoundary name="Navigation">
               <Navigation onLogout={refreshAuth} />
@@ -63,6 +54,14 @@ function App() {
                   </SectionBoundary>
                 }
                 path="/register"
+              />
+              <Route
+                element={
+                  <SectionBoundary name="Design system">
+                    <DesignSystem />
+                  </SectionBoundary>
+                }
+                path="/design-system"
               />
               <Route
                 element={
