@@ -111,16 +111,16 @@ const ProductList = () => {
 
   return (
     <section>
-      <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <h2>Products</h2>
         <Link className={buttonClasses('primary')} to="/add-product">
           Add Product
         </Link>
       </div>
 
-      <div className="mb-5 flex gap-3">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:flex">
         <Input
-          className="flex-1"
+          className="col-span-2 sm:flex-1"
           hideLabel
           label="Search products"
           onChange={(e) => setSearchTerm(e.target.value)}

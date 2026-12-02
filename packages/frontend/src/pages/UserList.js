@@ -163,9 +163,9 @@ const UserList = () => {
     <section>
       <h2 className="mb-5">Users</h2>
 
-      <div className="mb-5 flex gap-3">
+      <div className="mb-5 grid grid-cols-[1fr_auto] gap-3 sm:flex">
         <Input
-          className="flex-1"
+          className="col-span-2 sm:flex-1"
           hideLabel
           label="Search users"
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -174,6 +174,7 @@ const UserList = () => {
           value={searchTerm}
         />
         <Select
+          className="col-span-2 sm:col-span-1"
           hideLabel
           label="Filter by join date"
           onChange={(e) => setJoinedFilter(e.target.value)}
@@ -207,7 +208,11 @@ const UserList = () => {
 
       <ul className="grid list-none gap-4 p-0">
         {filteredUsers.map((user) => (
-          <Card as="li" className="flex items-center justify-between gap-4" key={user.id}>
+          <Card
+            as="li"
+            className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
+            key={user.id}
+          >
             <div>
               <h3>
                 {user.firstname} {user.lastname}
