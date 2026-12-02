@@ -17,7 +17,7 @@ describe('Button', () => {
     await userEvent.click(button);
 
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('bg-brand', 'text-white');
+    expect(button).toHaveClass('bg-brand', 'text-on-brand');
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
