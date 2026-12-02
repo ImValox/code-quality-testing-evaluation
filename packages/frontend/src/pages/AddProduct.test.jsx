@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import { API_URL } from '../test/mocks/fixtures';
@@ -46,7 +46,8 @@ describe('AddProduct', () => {
     await fillForm(user);
     await user.click(screen.getByRole('button', { name: 'Add Product' }));
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/products');
+    // findByTestId répondrait tout de suite (l'élément existe déjà) : on attend la redirection.
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/products'));
     expect(body).toEqual({ name: 'Webcam', price: '59.9', stock: '7' });
   });
 
