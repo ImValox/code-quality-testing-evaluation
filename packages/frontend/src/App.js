@@ -1,8 +1,10 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
+import ErrorBoundary from './components/ErrorBoundary';
 import Navigation from './components/Navigation';
 import ProtectedRoute from './components/ProtectedRoute';
+import SectionBoundary from './components/SectionBoundary';
 import AddProduct from './pages/AddProduct';
 import Login from './pages/Login';
 import ProductList from './pages/ProductList';
@@ -31,50 +33,76 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <div
-        style={{
-          backgroundColor: theme.secondary,
-          padding: '20px'
-        }}
-      >
-        {isAuthenticated && <Navigation onLogout={refreshAuth} />}
-        <main>
-          <Routes>
-            <Route element={<Login onLogin={refreshAuth} />} path="/login" />
-            <Route element={<Register />} path="/register" />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <UserList />
-                </ProtectedRoute>
-              }
-              path="/users"
-            />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <ProductList />
-                </ProtectedRoute>
-              }
-              path="/products"
-            />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <AddProduct />
-                </ProtectedRoute>
-              }
-              path="/add-product"
-            />
-            <Route
-              element={isAuthenticated ? <Navigate replace to="/products" /> : <Navigate replace to="/login" />}
-              path="/"
-            />
-          </Routes>
-        </main>
-      </div>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <div
+          style={{
+            backgroundColor: theme.secondary,
+            padding: '20px'
+          }}
+        >
+          {isAuthenticated && (
+            <SectionBoundary name="Navigation">
+              <Navigation onLogout={refreshAuth} />
+            </SectionBoundary>
+          )}
+          <main>
+            <Routes>
+              <Route
+                element={
+                  <SectionBoundary name="Login page">
+                    <Login onLogin={refreshAuth} />
+                  </SectionBoundary>
+                }
+                path="/login"
+              />
+              <Route
+                element={
+                  <SectionBoundary name="Register page">
+                    <Register />
+                  </SectionBoundary>
+                }
+                path="/register"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <SectionBoundary name="User list">
+                      <UserList />
+                    </SectionBoundary>
+                  </ProtectedRoute>
+                }
+                path="/users"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <SectionBoundary name="Product list">
+                      <ProductList />
+                    </SectionBoundary>
+                  </ProtectedRoute>
+                }
+                path="/products"
+              />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <SectionBoundary name="Add product page">
+                      <AddProduct />
+                    </SectionBoundary>
+                  </ProtectedRoute>
+                }
+                path="/add-product"
+              />
+              <Route
+                element={isAuthenticated ? <Navigate replace to="/products" /> : <Navigate replace to="/login" />}
+                path="/"
+              />
+            </Routes>
+          </main>
+        </div>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 
