@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import { authUser, credentials, TOKEN } from '../test/mocks/fixtures';
 import { renderWithRouter } from '../test/utils';
@@ -25,7 +25,8 @@ describe('Login', () => {
 
     await fillAndSubmit(user, credentials);
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/products');
+    // findByTestId répondrait tout de suite (l'élément existe déjà) : on attend la redirection.
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/products'));
     expect(onLogin).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem('token')).toBe(TOKEN);
     expect(JSON.parse(localStorage.getItem('user'))).toEqual(authUser);
