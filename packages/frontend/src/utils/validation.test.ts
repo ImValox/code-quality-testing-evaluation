@@ -96,6 +96,9 @@ describe('validateProduct', () => {
   });
 
   it('reports a negative stock', () => {
-    expect(validateProduct({ name: 'Laptop', price: 1, stock: -2 }).errors.stock).toEqual(['Stock cannot be negative']);
+    const result = validateProduct({ name: 'Laptop', price: 1, stock: -2 });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.stock).toEqual(['Stock cannot be negative']);
   });
 });

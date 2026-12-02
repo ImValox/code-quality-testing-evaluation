@@ -90,6 +90,7 @@ export const validateProduct = (product: {
   }
 
   if (product.stock !== undefined && product.stock < 0) {
+    valid = false;
     if (!errors.stock) errors.stock = [];
     if (Array.isArray(errors.stock)) {
       errors.stock.push('Stock cannot be negative');

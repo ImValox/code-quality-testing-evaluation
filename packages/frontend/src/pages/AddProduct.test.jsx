@@ -28,7 +28,8 @@ describe('AddProduct', () => {
     await fillForm(user, { stock: '' });
     await user.click(screen.getByRole('button', { name: 'Add Product' }));
 
-    expect(screen.getByText('All fields are required!')).toBeInTheDocument();
+    expect(screen.getByText('Stock must be a number')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Stock')).toHaveAttribute('aria-invalid', 'true');
     expect(onRequest).not.toHaveBeenCalled();
     server.events.removeAllListeners();
   });

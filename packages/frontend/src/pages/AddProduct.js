@@ -1,22 +1,27 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import FieldError from '../components/FieldError';
 import { createProduct } from '../services/api';
+import { validateProduct } from '../utils/validation';
+
+// Un champ numérique vide doit être invalide (Number('') vaut 0).
+const toNumber = (value) => (value === '' ? Number.NaN : Number(value));
 
 const AddProduct = () => {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [stock, setStock] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!name || !price || !stock) {
-      setError('All fields are required!');
-      return;
-    }
+    const { errors, valid } = validateProduct({ name, price: toNumber(price), stock: toNumber(stock) });
+    setFieldErrors(errors);
+    if (!valid) return;
 
     try {
       await createProduct({
@@ -68,6 +73,8 @@ const AddProduct = () => {
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           Product Name
           <input
+            aria-describedby={fieldErrors.name ? 'product-name-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.name)}
             onChange={(e) => setName(e.target.value)}
             placeholder="Product Name"
             style={{
@@ -79,10 +86,13 @@ const AddProduct = () => {
             value={name}
           />
         </label>
+        {fieldErrors.name && <FieldError id="product-name-error" message={fieldErrors.name} />}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           Price
           <input
+            aria-describedby={fieldErrors.price ? 'product-price-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.price)}
             onChange={(e) => setPrice(e.target.value)}
             placeholder="Price"
             style={{
@@ -94,10 +104,13 @@ const AddProduct = () => {
             value={price}
           />
         </label>
+        {fieldErrors.price && <FieldError id="product-price-error" message={fieldErrors.price} />}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           Stock
           <input
+            aria-describedby={fieldErrors.stock ? 'product-stock-error' : undefined}
+            aria-invalid={Boolean(fieldErrors.stock)}
             onChange={(e) => setStock(e.target.value)}
             placeholder="Stock"
             style={{
@@ -109,6 +122,7 @@ const AddProduct = () => {
             value={stock}
           />
         </label>
+        {fieldErrors.stock && <FieldError id="product-stock-error" message={fieldErrors.stock} />}
 
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
