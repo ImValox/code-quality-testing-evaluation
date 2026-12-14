@@ -78,6 +78,15 @@ describe('productController (unit)', () => {
       });
     });
 
+    it('responds 400 for invalid query params', async () => {
+      const res = mockResponse();
+
+      productController.getAllProducts(mockRequest({ query: { sort: 'password' } }), res);
+
+      expect(database.all).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(400);
+    });
+
     it('responds 400 with the error message when the query fails', async () => {
       database.all.mockImplementation((_sql, _params, callback) => callback(new Error('SQLITE_ERROR')));
       const res = mockResponse();
@@ -103,6 +112,28 @@ describe('productController (unit)', () => {
 
       expect(sql).toContain('products.name LIKE ?');
       expect(params).toEqual(['%lap%']);
+    });
+
+    it('sorts and filters by price', () => {
+      const { params, sql } = productController.buildProductQuery({
+        maxPrice: '500',
+        minPrice: '10',
+        order: 'DESC',
+        sort: 'price'
+      });
+
+      expect(sql).toContain('WHERE products.price >= ? AND products.price <= ?');
+      expect(sql).toMatch(/ORDER BY products.price DESC$/);
+      expect(params).toEqual([10, 500]);
+    });
+
+    it.each([
+      [{ sort: 'password' }, /Invalid sort/],
+      [{ order: 'up' }, /Invalid order/],
+      [{ minPrice: 'abc' }, /Invalid minPrice/],
+      [{ maxPrice: '-1' }, /Invalid maxPrice/]
+    ])('rejects invalid params %j', (query, message) => {
+      expect(productController.buildProductQuery(query).error).toMatch(message);
     });
 
     it('has no filter by default', () => {

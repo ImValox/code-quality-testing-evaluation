@@ -33,9 +33,15 @@ export const handlers = [
     const searchParams = new URL(request.url).searchParams;
     const category = searchParams.get('category');
     const q = searchParams.get('q')?.toLowerCase();
+    const minPrice = Number(searchParams.get('minPrice') ?? 0);
+    const maxPrice = Number(searchParams.get('maxPrice') ?? Infinity);
+    const sort = searchParams.get('sort');
+    const direction = searchParams.get('order') === 'desc' ? -1 : 1;
     const data = products
       .filter((product) => !category || product.category_id === Number(category))
-      .filter((product) => !q || product.name.toLowerCase().includes(q));
+      .filter((product) => !q || product.name.toLowerCase().includes(q))
+      .filter((product) => product.price >= minPrice && product.price <= maxPrice)
+      .sort((a, b) => (sort ? (a[sort] > b[sort] ? 1 : a[sort] < b[sort] ? -1 : 0) * direction : 0));
     return HttpResponse.json({ data, message: 'success' });
   }),
 

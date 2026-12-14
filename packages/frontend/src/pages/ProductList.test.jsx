@@ -64,13 +64,23 @@ describe('ProductList', () => {
 
   it('filters the products by price range', async () => {
     const { user } = await renderList();
-    const priceSelect = screen.getByRole('combobox', { name: 'Filter by price' });
 
-    await user.selectOptions(priceSelect, 'high');
-    expect(productNames()).toEqual(['Monitor']);
+    await user.type(screen.getByRole('spinbutton', { name: 'Minimum price' }), '50');
+    await waitFor(() => expect(productNames()).toEqual(['Monitor', 'Headphones']));
 
-    await user.selectOptions(priceSelect, 'medium');
-    expect(productNames()).toEqual(['Headphones']);
+    await user.type(screen.getByRole('spinbutton', { name: 'Maximum price' }), '100');
+    await waitFor(() => expect(productNames()).toEqual(['Headphones']));
+  });
+
+  it('sorts the products', async () => {
+    const { user } = await renderList();
+    const sortSelect = screen.getByRole('combobox', { name: 'Sort products' });
+
+    await user.selectOptions(sortSelect, 'price-desc');
+    await waitFor(() => expect(productNames()).toEqual(['Monitor', 'Headphones', 'Keyboard']));
+
+    await user.selectOptions(sortSelect, 'name-asc');
+    await waitFor(() => expect(productNames()).toEqual(['Headphones', 'Keyboard', 'Monitor']));
   });
 
   it('filters the products by stock status', async () => {
