@@ -1,6 +1,15 @@
 const logger = require('../config/logger');
 const db = require('../db/database');
 
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
+const parsePositiveInt = (value, fallback) => {
+  if (value === undefined || value === '') return fallback;
+  const number = Number(value);
+  return Number.isSafeInteger(number) && number > 0 ? number : null;
+};
+
 const SORT_COLUMNS = new Set(['created_at', 'name', 'price', 'stock']);
 const ORDERS = new Set(['asc', 'desc']);
 
@@ -13,6 +22,12 @@ const buildProductQuery = (query = {}) => {
   const order = (query.order ?? 'asc').toLowerCase();
   if (!ORDERS.has(order)) {
     return { error: 'Invalid order, expected asc or desc' };
+  }
+
+  const page = parsePositiveInt(query.page, 1);
+  const limit = parsePositiveInt(query.limit, DEFAULT_LIMIT);
+  if (page === null || limit === null || limit > MAX_LIMIT) {
+    return { error: `Invalid pagination, page and limit must be positive integers (limit <= ${MAX_LIMIT})` };
   }
 
   const conditions = [];
@@ -42,18 +57,22 @@ const buildProductQuery = (query = {}) => {
   }
 
   const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+  const from = `FROM products LEFT JOIN categories ON categories.id = products.category_id${where}`;
 
   return {
+    countSql: `SELECT COUNT(*) AS total ${from}`,
+    limit,
+    page,
     params,
     // `sort` et `order` sont validés ci-dessus : ils peuvent être insérés dans la requête.
-    sql: `SELECT products.*, categories.name AS category_name FROM products LEFT JOIN categories ON categories.id = products.category_id${where} ORDER BY products.${sort} ${order.toUpperCase()}`
+    sql: `SELECT products.*, categories.name AS category_name ${from} ORDER BY products.${sort} ${order.toUpperCase()} LIMIT ? OFFSET ?`
   };
 };
 
 exports.buildProductQuery = buildProductQuery;
 
 exports.getAllProducts = (req, res) => {
-  const { error: queryError, params, sql } = buildProductQuery(req.query);
+  const { countSql, error: queryError, limit, page, params, sql } = buildProductQuery(req.query);
 
   if (queryError) {
     return res.status(400).json({ error: queryError });
@@ -61,39 +80,47 @@ exports.getAllProducts = (req, res) => {
 
   const database = db.getDb();
 
-  database.all(sql, params, async function (error, products) {
-    if (error) {
-      res.status(400).json({ error: error.message });
+  database.get(countSql, params, (countError, count) => {
+    if (countError) {
+      res.status(400).json({ error: countError.message });
       return;
     }
 
-    const productsWithDetails = [];
+    database.all(sql, [...params, limit, (page - 1) * limit], async function (error, products) {
+      if (error) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
 
-    for (const product of products) {
-      await new Promise((resolve) => {
-        database.get('SELECT COUNT(*) as total FROM products WHERE price <= ?', [product.price], (err, result) => {
-          if (!err) {
-            product.cheaperCount = result.total;
-          }
-          resolve();
+      const productsWithDetails = [];
+
+      for (const product of products) {
+        await new Promise((resolve) => {
+          database.get('SELECT COUNT(*) as total FROM products WHERE price <= ?', [product.price], (err, result) => {
+            if (!err) {
+              product.cheaperCount = result.total;
+            }
+            resolve();
+          });
         });
-      });
 
-      await new Promise((resolve) => {
-        database.get('SELECT AVG(price) as avg FROM products', [], (err, result) => {
-          if (!err) {
-            product.avgPrice = result.avg;
-          }
-          resolve();
+        await new Promise((resolve) => {
+          database.get('SELECT AVG(price) as avg FROM products', [], (err, result) => {
+            if (!err) {
+              product.avgPrice = result.avg;
+            }
+            resolve();
+          });
         });
+
+        productsWithDetails.push(product);
+      }
+
+      res.json({
+        data: productsWithDetails,
+        message: 'success',
+        pagination: { limit, page, total: count.total, totalPages: Math.ceil(count.total / limit) }
       });
-
-      productsWithDetails.push(product);
-    }
-
-    res.json({
-      data: productsWithDetails,
-      message: 'success'
     });
   });
 };

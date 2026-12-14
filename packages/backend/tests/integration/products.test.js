@@ -43,6 +43,20 @@ describe('Products API', () => {
       expect(res.body.data.map((product) => product.name)).toEqual(['Smartphone', 'Headphones']);
     });
 
+    it('paginates the products', async () => {
+      const res = await authed(request(app).get('/api/products?limit=2&page=2'));
+
+      expect(res.body.pagination).toEqual({
+        limit: 2,
+        page: 2,
+        total: expect.any(Number),
+        totalPages: expect.any(Number)
+      });
+      expect(res.body.pagination.totalPages).toBe(Math.ceil(res.body.pagination.total / 2));
+      expect(res.body.data.length).toBeLessThanOrEqual(2);
+      expect(res.body.data[0].id).not.toBe(1);
+    });
+
     it('rejects an invalid sort (400)', async () => {
       const res = await authed(request(app).get('/api/products?sort=password'));
 

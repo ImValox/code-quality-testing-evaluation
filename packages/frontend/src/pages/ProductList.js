@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import Pagination from '../components/Pagination';
 import StockMeter from '../components/StockMeter';
 import Alert from '../components/ui/Alert';
 import { buttonClasses } from '../components/ui/Button';
@@ -12,9 +13,12 @@ import { getCategories } from '../services/api';
 import { useProductStore } from '../stores/productStore';
 import { isAdmin } from '../utils/roles';
 
+const PAGE_SIZE = 9;
+
 const ProductList = () => {
   const rawProducts = useProductStore((state) => state.products);
   const error = useProductStore((state) => state.error);
+  const pagination = useProductStore((state) => state.pagination);
   const fetchProducts = useProductStore((state) => state.fetchProducts);
   const resetProducts = useProductStore((state) => state.reset);
   const [searchTerm, setSearchTerm] = useState('');
@@ -24,6 +28,7 @@ const ProductList = () => {
   const [stockFilter, setStockFilter] = useState('');
   const [categories, setCategories] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState('');
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     getCategories()
@@ -36,7 +41,7 @@ const ProductList = () => {
   const debouncedMaxPrice = useDebounce(maxPrice);
 
   useEffect(() => {
-    const params = {};
+    const params = { limit: PAGE_SIZE, page };
     if (categoryFilter) params.category = categoryFilter;
     if (debouncedSearch) params.q = debouncedSearch;
     if (debouncedMinPrice) params.minPrice = debouncedMinPrice;
@@ -47,7 +52,12 @@ const ProductList = () => {
       params.order = order;
     }
     fetchProducts(params);
-  }, [fetchProducts, categoryFilter, debouncedSearch, debouncedMinPrice, debouncedMaxPrice, sort]);
+  }, [fetchProducts, page, categoryFilter, debouncedSearch, debouncedMinPrice, debouncedMaxPrice, sort]);
+
+  // Revient à la première page quand les critères changent.
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter, debouncedSearch, debouncedMinPrice, debouncedMaxPrice, sort]);
 
   // Vide le store en quittant la page (ou après un crash) pour ne pas réafficher des données périmées.
   useEffect(() => resetProducts, [resetProducts]);
@@ -167,6 +177,8 @@ const ProductList = () => {
       {filteredProducts.length === 0 && (
         <p className="text-center text-ink-muted">No products found matching your criteria</p>
       )}
+
+      {pagination && <Pagination onPageChange={setPage} page={pagination.page} totalPages={pagination.totalPages} />}
     </section>
   );
 };

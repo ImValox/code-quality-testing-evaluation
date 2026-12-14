@@ -42,7 +42,13 @@ export const handlers = [
       .filter((product) => !q || product.name.toLowerCase().includes(q))
       .filter((product) => product.price >= minPrice && product.price <= maxPrice)
       .sort((a, b) => (sort ? (a[sort] > b[sort] ? 1 : a[sort] < b[sort] ? -1 : 0) * direction : 0));
-    return HttpResponse.json({ data, message: 'success' });
+    const page = Number(searchParams.get('page') ?? 1);
+    const limit = Number(searchParams.get('limit') ?? 10);
+    return HttpResponse.json({
+      data: data.slice((page - 1) * limit, page * limit),
+      message: 'success',
+      pagination: { limit, page, total: data.length, totalPages: Math.ceil(data.length / limit) }
+    });
   }),
 
   http.post(`${API_URL}/products`, async ({ request }) => {

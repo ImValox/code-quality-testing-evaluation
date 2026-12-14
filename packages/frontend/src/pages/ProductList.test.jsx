@@ -1,5 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 
+import { API_URL, products } from '../test/mocks/fixtures';
 import { serverError } from '../test/mocks/handlers';
 import { server } from '../test/mocks/server';
 import { loginAs, renderWithRouter } from '../test/utils';
@@ -81,6 +83,26 @@ describe('ProductList', () => {
 
     await user.selectOptions(sortSelect, 'name-asc');
     await waitFor(() => expect(productNames()).toEqual(['Headphones', 'Keyboard', 'Monitor']));
+  });
+
+  it('loads the next page with the pagination', async () => {
+    server.use(
+      http.get(`${API_URL}/products`, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        return HttpResponse.json({
+          data: [products[page - 1]],
+          message: 'success',
+          pagination: { limit: 1, page, total: 2, totalPages: 2 }
+        });
+      })
+    );
+    const { user } = await renderList();
+
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(await screen.findByRole('heading', { name: 'Monitor' })).toBeInTheDocument();
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
   });
 
   it('filters the products by stock status', async () => {
