@@ -49,7 +49,7 @@ describe('Database models', () => {
     it('seeds an admin user with a hashed password', async () => {
       const admin = await get(db, 'SELECT * FROM users WHERE username = ?', ['admin']);
 
-      expect(admin).toEqual(expect.objectContaining({ firstname: 'Admin', lastname: 'User' }));
+      expect(admin).toEqual(expect.objectContaining({ firstname: 'Admin', lastname: 'User', role: 'admin' }));
       expect(admin.password).not.toBe('admin123');
       expect(bcrypt.compareSync('admin123', admin.password)).toBe(true);
     });

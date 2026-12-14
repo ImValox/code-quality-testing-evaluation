@@ -5,13 +5,22 @@ import Navigation from './Navigation';
 
 describe('Navigation', () => {
   it('renders the links and greets the stored user', () => {
-    loginAs({ firstname: 'Ada' });
+    loginAs({ firstname: 'Ada', role: 'admin' });
 
     renderWithRouter(<Navigation onLogout={jest.fn()} />);
 
     expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/users');
     expect(screen.getByRole('link', { name: 'Products' })).toHaveAttribute('href', '/products');
     expect(screen.getByText(/^Good (morning|afternoon|evening), Ada/)).toBeInTheDocument();
+  });
+
+  it('hides the admin links for a regular user', () => {
+    loginAs({ firstname: 'Bob', role: 'user' });
+
+    renderWithRouter(<Navigation onLogout={jest.fn()} />);
+
+    expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Products' })).toBeInTheDocument();
   });
 
   it('falls back to "User" when no user is stored', () => {

@@ -44,7 +44,7 @@ describe('Auth & users API', () => {
       expect(res.body).toEqual({
         auth: true,
         token: expect.any(String),
-        user: { firstname: 'Admin', id: 1, lastname: 'User', username: 'admin' }
+        user: { firstname: 'Admin', id: 1, lastname: 'User', role: 'admin', username: 'admin' }
       });
     });
 

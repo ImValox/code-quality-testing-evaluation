@@ -21,7 +21,7 @@ exports.registerUser = (req, res) => {
         return res.status(500).json({ error: 'Error creating user' });
       }
 
-      const token = jwt.sign({ id: this.lastID }, env.JWT_SECRET, {
+      const token = jwt.sign({ id: this.lastID, role: 'user' }, env.JWT_SECRET, {
         expiresIn: env.JWT_EXPIRES_IN
       });
 
@@ -42,7 +42,7 @@ exports.loginUser = (req, res) => {
     const passwordIsValid = bcrypt.compareSync(password, user.password);
     if (!passwordIsValid) return res.status(401).json({ auth: false, token: null });
 
-    const token = jwt.sign({ id: user.id }, env.JWT_SECRET, {
+    const token = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
       expiresIn: env.JWT_EXPIRES_IN
     });
 
@@ -53,6 +53,7 @@ exports.loginUser = (req, res) => {
         firstname: user.firstname,
         id: user.id,
         lastname: user.lastname,
+        role: user.role,
         username: user.username
       }
     });
@@ -62,7 +63,7 @@ exports.loginUser = (req, res) => {
 exports.getAllUsers = (req, res) => {
   const database = db.getDb();
 
-  database.all(`SELECT id, username, firstname, lastname, created_at FROM users`, [], (err, users) => {
+  database.all(`SELECT id, username, firstname, lastname, role, created_at FROM users`, [], (err, users) => {
     if (err) {
       logger.error(err);
       return res.status(500).json({ error: 'Error getting users' });

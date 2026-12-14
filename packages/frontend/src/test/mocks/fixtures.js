@@ -9,6 +9,7 @@ export const authUser = {
   firstname: 'Ada',
   id: 1,
   lastname: 'Lovelace',
+  role: 'admin',
   username: 'ada'
 };
 

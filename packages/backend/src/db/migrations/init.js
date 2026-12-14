@@ -10,6 +10,11 @@ const get = (db, sql) =>
     db.get(sql, (err, row) => (err ? reject(err) : resolve(row)));
   });
 
+const all = (db, sql) =>
+  new Promise((resolve, reject) => {
+    db.all(sql, (err, rows) => (err ? reject(err) : resolve(rows)));
+  });
+
 const initDatabase = async (db) => {
   await run(
     db,
@@ -20,11 +25,19 @@ const initDatabase = async (db) => {
       lastname TEXT,
       username TEXT UNIQUE,
       password TEXT,
+      role TEXT NOT NULL DEFAULT 'user',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME
     )
   `
   );
+
+  // Bases créées avant l'ajout des rôles
+  const userColumns = await all(db, 'PRAGMA table_info(users)');
+  if (userColumns.every((column) => column.name !== 'role')) {
+    await run(db, "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'");
+    await run(db, "UPDATE users SET role = 'admin' WHERE username = 'admin'");
+  }
 
   await run(
     db,
@@ -44,11 +57,12 @@ const initDatabase = async (db) => {
   const users = await get(db, 'SELECT COUNT(*) as count FROM users');
   if (users.count === 0) {
     const hashedPassword = bcrypt.hashSync('admin123', 8);
-    await run(db, 'INSERT INTO users (firstname, lastname, username, password) VALUES (?, ?, ?, ?)', [
+    await run(db, 'INSERT INTO users (firstname, lastname, username, password, role) VALUES (?, ?, ?, ?, ?)', [
       'Admin',
       'User',
       'admin',
-      hashedPassword
+      hashedPassword,
+      'admin'
     ]);
   }
 

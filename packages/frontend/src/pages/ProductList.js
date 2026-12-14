@@ -8,6 +8,7 @@ import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
 import { getProducts } from '../services/api';
+import { isAdmin } from '../utils/roles';
 
 const ProductList = () => {
   const [products, setProducts] = useState([]);
@@ -113,9 +114,11 @@ const ProductList = () => {
     <section>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <h2>Products</h2>
-        <Link className={buttonClasses('primary')} to="/add-product">
-          Add Product
-        </Link>
+        {isAdmin() && (
+          <Link className={buttonClasses('primary')} to="/add-product">
+            Add Product
+          </Link>
+        )}
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:flex">
