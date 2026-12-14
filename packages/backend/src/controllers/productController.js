@@ -10,6 +10,11 @@ const buildProductQuery = (query = {}) => {
     params.push(Number(query.category));
   }
 
+  if (query.q?.trim()) {
+    conditions.push('products.name LIKE ?');
+    params.push(`%${query.q.trim()}%`);
+  }
+
   const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
 
   return {

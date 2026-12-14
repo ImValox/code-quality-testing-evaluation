@@ -7,6 +7,7 @@ import { buttonClasses } from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
+import { useDebounce } from '../hooks/useDebounce';
 import { getCategories } from '../services/api';
 import { useProductStore } from '../stores/productStore';
 import { isAdmin } from '../utils/roles';
@@ -28,9 +29,14 @@ const ProductList = () => {
       .catch(() => setCategories([]));
   }, []);
 
+  const debouncedSearch = useDebounce(searchTerm.trim());
+
   useEffect(() => {
-    fetchProducts(categoryFilter ? { category: categoryFilter } : {});
-  }, [fetchProducts, categoryFilter]);
+    const params = {};
+    if (categoryFilter) params.category = categoryFilter;
+    if (debouncedSearch) params.q = debouncedSearch;
+    fetchProducts(params);
+  }, [fetchProducts, categoryFilter, debouncedSearch]);
 
   // Vide le store en quittant la page (ou après un crash) pour ne pas réafficher des données périmées.
   useEffect(() => resetProducts, [resetProducts]);
@@ -40,53 +46,13 @@ const ProductList = () => {
       rawProducts.map((item) => ({
         ...item,
         priceCategory: item.price < 50 ? 'cheap' : item.price < 100 ? 'medium' : 'expensive',
-        searchableText: `${item.name.toLowerCase()} ${item.price} ${item.stock}`,
         stockStatus: item.stock === 0 ? 'out' : item.stock < 10 ? 'low' : 'available'
       })),
     [rawProducts]
   );
 
   const filteredProducts = useMemo(() => {
-    const searchFiltered = products.filter((product) => {
-      if (!searchTerm) return true;
-
-      const searchWords = searchTerm.toLowerCase().split(' ');
-
-      const searchableWords = product.searchableText.split(' ');
-
-      return searchWords.every((searchWord) =>
-        searchableWords.some((word) => {
-          const normalizedWord = word.toLowerCase().trim();
-          const normalizedSearch = searchWord.toLowerCase().trim();
-
-          // Levenshtein distance calculation for fuzzy matching
-          const distance = Array(normalizedWord.length + 1)
-            .fill(null)
-            .map(() => Array(normalizedSearch.length + 1).fill(null));
-
-          for (let i = 0; i <= normalizedWord.length; i++) {
-            distance[i][0] = i;
-          }
-
-          for (let j = 0; j <= normalizedSearch.length; j++) {
-            distance[0][j] = j;
-          }
-
-          for (let i = 1; i <= normalizedWord.length; i++) {
-            for (let j = 1; j <= normalizedSearch.length; j++) {
-              const cost = normalizedWord[i - 1] === normalizedSearch[j - 1] ? 0 : 1;
-
-              distance[i][j] = Math.min(distance[i - 1][j] + 1, distance[i][j - 1] + 1, distance[i - 1][j - 1] + cost);
-            }
-          }
-
-          // Allow for fuzzy matching with a threshold
-          return distance[normalizedWord.length][normalizedSearch.length] <= 2;
-        })
-      );
-    });
-
-    const priceFiltered = searchFiltered.filter((product) => {
+    const priceFiltered = products.filter((product) => {
       if (!priceFilter) return true;
 
       const price = parseFloat(product.price);
@@ -118,7 +84,7 @@ const ProductList = () => {
           return true;
       }
     });
-  }, [products, searchTerm, priceFilter, stockFilter]);
+  }, [products, priceFilter, stockFilter]);
 
   return (
     <section>

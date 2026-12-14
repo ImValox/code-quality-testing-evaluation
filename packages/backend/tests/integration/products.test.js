@@ -31,6 +31,12 @@ describe('Products API', () => {
       expect(laptop.avgPrice).toEqual(expect.any(Number));
     });
 
+    it('searches the products by name with q', async () => {
+      const res = await authed(request(app).get('/api/products?q=phone'));
+
+      expect(res.body.data.map((product) => product.name)).toEqual(['Smartphone', 'Headphones']);
+    });
+
     it('requires a token (401)', async () => {
       const res = await request(app).get('/api/products');
 
