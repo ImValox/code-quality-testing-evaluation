@@ -42,16 +42,34 @@ const initDatabase = async (db) => {
   await run(
     db,
     `
+    CREATE TABLE IF NOT EXISTS categories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      created_at DATETIME DEFAULT (datetime('now'))
+    )
+  `
+  );
+
+  await run(
+    db,
+    `
     CREATE TABLE IF NOT EXISTS products (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       price REAL DEFAULT 0,
       stock INTEGER DEFAULT 0,
+      category_id INTEGER REFERENCES categories(id),
       created_at DATETIME DEFAULT (datetime('now')),
       updated_at DATETIME
     )
   `
   );
+
+  // Bases créées avant l'ajout des catégories
+  const productColumns = await all(db, 'PRAGMA table_info(products)');
+  if (productColumns.every((column) => column.name !== 'category_id')) {
+    await run(db, 'ALTER TABLE products ADD COLUMN category_id INTEGER REFERENCES categories(id)');
+  }
 
   // Add sample data if tables are empty
   const users = await get(db, 'SELECT COUNT(*) as count FROM users');
@@ -71,14 +89,25 @@ const initDatabase = async (db) => {
     return;
   }
 
+  const categories = await get(db, 'SELECT COUNT(*) as count FROM categories');
+  if (categories.count === 0) {
+    for (const name of ['Computers', 'Phones', 'Audio']) {
+      await run(db, 'INSERT INTO categories (name) VALUES (?)', [name]);
+    }
+  }
+
   const sampleProducts = [
-    ['Laptop', 999.99, 10],
-    ['Smartphone', 499.99, 15],
-    ['Headphones', 79.99, 20]
+    ['Laptop', 999.99, 10, 'Computers'],
+    ['Smartphone', 499.99, 15, 'Phones'],
+    ['Headphones', 79.99, 20, 'Audio']
   ];
 
   for (const product of sampleProducts) {
-    await run(db, 'INSERT INTO products (name, price, stock) VALUES (?, ?, ?)', product);
+    await run(
+      db,
+      'INSERT INTO products (name, price, stock, category_id) VALUES (?, ?, ?, (SELECT id FROM categories WHERE name = ?))',
+      product
+    );
   }
 };
 

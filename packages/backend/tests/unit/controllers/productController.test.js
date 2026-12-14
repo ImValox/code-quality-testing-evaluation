@@ -41,7 +41,7 @@ describe('productController (unit)', () => {
       productController.getAllProducts(mockRequest(), res);
       await flushPromises();
 
-      expect(database.all).toHaveBeenCalledWith('SELECT * FROM products', [], expect.any(Function));
+      expect(database.all).toHaveBeenCalledWith(expect.stringContaining('FROM products'), [], expect.any(Function));
       expect(res.status).not.toHaveBeenCalled();
       expect(res.json).toHaveBeenCalledWith({
         data: [
@@ -90,6 +90,19 @@ describe('productController (unit)', () => {
     });
   });
 
+  describe('buildProductQuery', () => {
+    it('filters by category when the param is given', () => {
+      const { params, sql } = productController.buildProductQuery({ category: '2' });
+
+      expect(sql).toContain('WHERE products.category_id = ?');
+      expect(params).toEqual([2]);
+    });
+
+    it('has no filter by default', () => {
+      expect(productController.buildProductQuery().sql).not.toContain('WHERE');
+    });
+  });
+
   describe('createProduct', () => {
     it('inserts the product and responds 201 with its id', () => {
       database.run.mockImplementation(function (_sql, _params, callback) {
@@ -101,12 +114,12 @@ describe('productController (unit)', () => {
       productController.createProduct(req, res);
 
       expect(database.run).toHaveBeenCalledWith(
-        'INSERT INTO products (name, price, stock) VALUES (?, ?, ?)',
-        ['Keyboard', 49.9, 5],
+        'INSERT INTO products (name, price, stock, category_id) VALUES (?, ?, ?, ?)',
+        ['Keyboard', 49.9, 5, null],
         expect.any(Function)
       );
       expect(res.status).toHaveBeenCalledWith(201);
-      expect(res.json).toHaveBeenCalledWith({ id: 42, name: 'Keyboard', price: 49.9, stock: 5 });
+      expect(res.json).toHaveBeenCalledWith({ category_id: null, id: 42, name: 'Keyboard', price: 49.9, stock: 5 });
     });
 
     it('responds 500 when the insert fails', () => {

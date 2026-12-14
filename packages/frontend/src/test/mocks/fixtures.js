@@ -26,8 +26,14 @@ export const users = [
 ];
 
 // Contenu de `data` dans la réponse de GET /products
+// Contenu de `data` dans la réponse de GET /categories
+export const categories = [
+  { id: 1, name: 'Audio' },
+  { id: 2, name: 'Computers' }
+];
+
 export const products = [
-  { id: 1, name: 'Keyboard', price: 45, stock: 12 },
-  { id: 2, name: 'Monitor', price: 199, stock: 0 },
-  { id: 3, name: 'Headphones', price: 75, stock: 5 }
+  { category_id: 2, category_name: 'Computers', id: 1, name: 'Keyboard', price: 45, stock: 12 },
+  { category_id: 2, category_name: 'Computers', id: 2, name: 'Monitor', price: 199, stock: 0 },
+  { category_id: 1, category_name: 'Audio', id: 3, name: 'Headphones', price: 75, stock: 5 }
 ];

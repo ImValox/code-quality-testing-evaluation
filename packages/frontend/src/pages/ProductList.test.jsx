@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import { serverError } from '../test/mocks/handlers';
 import { server } from '../test/mocks/server';
@@ -35,6 +35,18 @@ describe('ProductList', () => {
     expect(screen.queryByRole('link', { name: 'Add Product' })).not.toBeInTheDocument();
   });
 
+  it('shows the category of each product and filters by category', async () => {
+    const { user } = await renderList();
+    const categorySelect = screen.getByRole('combobox', { name: 'Filter by category' });
+
+    expect(screen.getAllByText('Computers').length).toBeGreaterThan(0);
+    await screen.findByRole('option', { name: 'Audio' });
+
+    await user.selectOptions(categorySelect, 'Audio');
+
+    await waitFor(() => expect(productNames()).toEqual(['Headphones']));
+  });
+
   it('filters the products with the search field', async () => {
     const { user } = await renderList();
 
@@ -45,7 +57,7 @@ describe('ProductList', () => {
 
   it('filters the products by price range', async () => {
     const { user } = await renderList();
-    const [priceSelect] = screen.getAllByRole('combobox');
+    const priceSelect = screen.getByRole('combobox', { name: 'Filter by price' });
 
     await user.selectOptions(priceSelect, 'high');
     expect(productNames()).toEqual(['Monitor']);
@@ -56,7 +68,7 @@ describe('ProductList', () => {
 
   it('filters the products by stock status', async () => {
     const { user } = await renderList();
-    const [, stockSelect] = screen.getAllByRole('combobox');
+    const stockSelect = screen.getByRole('combobox', { name: 'Filter by stock' });
 
     await user.selectOptions(stockSelect, 'out');
     expect(productNames()).toEqual(['Monitor']);

@@ -31,11 +31,20 @@ export async function getUsers() {
     .then((response) => response.data);
 }
 
-export const getProducts = async () => {
+export const getCategories = async () => {
+  const token = localStorage.getItem('token');
+  const response = await axios.get(`${API_URL}/categories`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return response.data.data;
+};
+
+export const getProducts = async (params = {}) => {
   try {
     const token = localStorage.getItem('token');
     const response = await axios.get(`${API_URL}/products`, {
-      headers: { Authorization: `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
+      params
     });
 
     const products = response.data.data;
