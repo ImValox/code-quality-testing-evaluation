@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const logger = require('../config/logger');
 const productController = require('../controllers/productController');
 const auth = require('../middleware/auth');
 
@@ -9,7 +10,7 @@ router.get('/products/:id', auth, productController.getProduct);
 router.patch('/products/:id/stock', auth, productController.updateStock);
 
 router.use((err, req, res, _next) => {
-  console.error(err);
+  logger.error(err);
   res.status(500).json({ error: 'Something went wrong!' });
 });
 

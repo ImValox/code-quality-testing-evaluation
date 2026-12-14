@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const { env } = require('../config/env');
+const logger = require('../config/logger');
 
 const auth = (req, res, next) => {
   const token = req.headers.authorization;
@@ -15,7 +16,7 @@ const auth = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (error) {
-    console.error('Auth error:', error);
+    logger.warn({ err: error }, 'Auth error');
     res.status(401).json({ error: 'Failed to authenticate token' });
   }
 };

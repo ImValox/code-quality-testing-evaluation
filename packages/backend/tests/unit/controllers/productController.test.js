@@ -2,6 +2,7 @@ jest.mock('../../../src/db/database', () => ({
   getDb: jest.fn()
 }));
 
+const logger = require('../../../src/config/logger');
 const productController = require('../../../src/controllers/productController');
 const db = require('../../../src/db/database');
 const { flushPromises, mockRequest, mockResponse } = require('../../helpers/http');
@@ -109,7 +110,7 @@ describe('productController (unit)', () => {
     });
 
     it('responds 500 when the insert fails', () => {
-      jest.spyOn(console, 'error').mockImplementation(() => {});
+      jest.spyOn(logger, 'error');
       database.run.mockImplementation((_sql, _params, callback) => callback(new Error('constraint failed')));
       const res = mockResponse();
 
@@ -117,7 +118,7 @@ describe('productController (unit)', () => {
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({ error: 'Error creating product' });
-      expect(console.error).toHaveBeenCalled();
+      expect(logger.error).toHaveBeenCalled();
     });
   });
 

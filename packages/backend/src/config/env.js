@@ -8,6 +8,7 @@ const schema = z.object({
   DB_PATH: z.string().default(path.join(__dirname, '..', 'database.sqlite')),
   JWT_EXPIRES_IN: z.coerce.number().int().positive().default(86_400),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters long'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3001)
 });

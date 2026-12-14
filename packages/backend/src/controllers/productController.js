@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const db = require('../db/database');
 
 exports.getAllProducts = (req, res) => {
@@ -46,7 +47,7 @@ exports.createProduct = (req, res) => {
 
   database.run(`INSERT INTO products (name, price, stock) VALUES (?, ?, ?)`, [name, price, stock], function (err) {
     if (err) {
-      console.error(err);
+      logger.error(err);
       return res.status(500).json({ error: 'Error creating product' });
     }
     res.status(201).json({
