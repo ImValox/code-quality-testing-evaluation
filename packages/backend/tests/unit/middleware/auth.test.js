@@ -1,10 +1,10 @@
 const jwt = require('jsonwebtoken');
 
+const { env } = require('../../../src/config/env');
 const auth = require('../../../src/middleware/auth');
 const { mockRequest, mockResponse } = require('../../helpers/http');
 
-// Must match the secret used by the middleware (to be moved to env vars, see #42)
-const SECRET = 'your-super-secret-key-that-should-not-be-hardcoded';
+const SECRET = env.JWT_SECRET;
 
 const withToken = (authorization) => mockRequest({ headers: { authorization } });
 
