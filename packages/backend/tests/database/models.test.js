@@ -43,7 +43,7 @@ describe('Database models', () => {
     it('creates the users and products tables', async () => {
       const tables = await all(db, "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name");
 
-      expect(tables.map((table) => table.name)).toEqual(expect.arrayContaining(['products', 'users']));
+      expect(tables.map((table) => table.name)).toEqual(expect.arrayContaining(['categories', 'products', 'users']));
     });
 
     it('seeds an admin user with a hashed password', async () => {

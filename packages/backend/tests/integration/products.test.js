@@ -44,7 +44,7 @@ describe('Products API', () => {
       const res = await authed(request(app).post('/api/products')).send({ name: 'Keyboard', price: 49.9, stock: 5 });
 
       expect(res.status).toBe(201);
-      expect(res.body).toEqual({ id: expect.any(Number), name: 'Keyboard', price: 49.9, stock: 5 });
+      expect(res.body).toEqual({ category_id: null, id: expect.any(Number), name: 'Keyboard', price: 49.9, stock: 5 });
 
       const created = await authed(request(app).get(`/api/products/${res.body.id}`));
       expect(created.body.data).toEqual(expect.objectContaining({ name: 'Keyboard', stock: 5 }));

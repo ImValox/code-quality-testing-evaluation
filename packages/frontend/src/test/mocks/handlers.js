@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
-import { API_URL, authUser, credentials, products, TOKEN, users } from './fixtures';
+import { API_URL, authUser, categories, credentials, products, TOKEN, users } from './fixtures';
 
 const isAuthorized = (request) => request.headers.get('Authorization') === `Bearer ${TOKEN}`;
 
@@ -24,9 +24,16 @@ export const handlers = [
 
   http.get(`${API_URL}/auth/users`, ({ request }) => (isAuthorized(request) ? HttpResponse.json(users) : noToken())),
 
-  http.get(`${API_URL}/products`, ({ request }) =>
-    isAuthorized(request) ? HttpResponse.json({ data: products, message: 'success' }) : noToken()
+  http.get(`${API_URL}/categories`, ({ request }) =>
+    isAuthorized(request) ? HttpResponse.json({ data: categories, message: 'success' }) : noToken()
   ),
+
+  http.get(`${API_URL}/products`, ({ request }) => {
+    if (!isAuthorized(request)) return noToken();
+    const category = new URL(request.url).searchParams.get('category');
+    const data = category ? products.filter((product) => product.category_id === Number(category)) : products;
+    return HttpResponse.json({ data, message: 'success' });
+  }),
 
   http.post(`${API_URL}/products`, async ({ request }) => {
     if (!isAuthorized(request)) return noToken();

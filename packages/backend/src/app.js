@@ -5,6 +5,7 @@ const pinoHttp = require('pino-http');
 
 const { env } = require('./config/env');
 const logger = require('./config/logger');
+const categoryRoutes = require('./routes/categoryRoutes');
 const productRoutes = require('./routes/productRoutes');
 const userRoutes = require('./routes/userRoutes');
 
@@ -29,6 +30,7 @@ app.get('/api/health', (req, res) => {
 
 // Routes setup
 app.use('/api/auth', userRoutes);
+app.use('/api/categories', categoryRoutes);
 app.use('/api', productRoutes);
 
 app.use((err, req, res, _next) => {

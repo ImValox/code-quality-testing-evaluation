@@ -7,6 +7,7 @@ import { buttonClasses } from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
+import { getCategories } from '../services/api';
 import { useProductStore } from '../stores/productStore';
 import { isAdmin } from '../utils/roles';
 
@@ -18,12 +19,21 @@ const ProductList = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [priceFilter, setPriceFilter] = useState('');
   const [stockFilter, setStockFilter] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [categoryFilter, setCategoryFilter] = useState('');
 
   useEffect(() => {
-    fetchProducts();
-    // Vide le store en quittant la page (ou après un crash) pour ne pas réafficher des données périmées.
-    return resetProducts;
-  }, [fetchProducts, resetProducts]);
+    getCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+  }, []);
+
+  useEffect(() => {
+    fetchProducts(categoryFilter ? { category: categoryFilter } : {});
+  }, [fetchProducts, categoryFilter]);
+
+  // Vide le store en quittant la page (ou après un crash) pour ne pas réafficher des données périmées.
+  useEffect(() => resetProducts, [resetProducts]);
 
   const products = useMemo(
     () =>
@@ -137,6 +147,19 @@ const ProductList = () => {
           <option value="medium">Medium ($50 - $100)</option>
           <option value="high">High (&gt; $100)</option>
         </Select>
+        <Select
+          hideLabel
+          label="Filter by category"
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          value={categoryFilter}
+        >
+          <option value="">All Categories</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </Select>
         <Select hideLabel label="Filter by stock" onChange={(e) => setStockFilter(e.target.value)} value={stockFilter}>
           <option value="">All Stock</option>
           <option value="out">Out of Stock</option>
@@ -155,6 +178,7 @@ const ProductList = () => {
         {filteredProducts.map((product) => (
           <Card as="li" className="flex flex-col gap-2" key={product.id}>
             <h3>{product.name}</h3>
+            {product.category_name && <p className="text-sm text-ink-muted">{product.category_name}</p>}
             <p className="tabular-nums text-ink-muted">Price: ${product.price}</p>
             <StockMeter status={product.stockStatus} stock={product.stock} />
           </Card>

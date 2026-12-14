@@ -1,10 +1,30 @@
 const logger = require('../config/logger');
 const db = require('../db/database');
 
+const buildProductQuery = (query = {}) => {
+  const conditions = [];
+  const params = [];
+
+  if (query.category) {
+    conditions.push('products.category_id = ?');
+    params.push(Number(query.category));
+  }
+
+  const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+
+  return {
+    params,
+    sql: `SELECT products.*, categories.name AS category_name FROM products LEFT JOIN categories ON categories.id = products.category_id${where}`
+  };
+};
+
+exports.buildProductQuery = buildProductQuery;
+
 exports.getAllProducts = (req, res) => {
   const database = db.getDb();
+  const { params, sql } = buildProductQuery(req.query);
 
-  database.all('SELECT * FROM products', [], async function (error, products) {
+  database.all(sql, params, async function (error, products) {
     if (error) {
       res.status(400).json({ error: error.message });
       return;
@@ -42,21 +62,26 @@ exports.getAllProducts = (req, res) => {
 };
 
 exports.createProduct = (req, res) => {
-  const { name, price, stock } = req.body;
+  const { category_id = null, name, price, stock } = req.body;
   const database = db.getDb();
 
-  database.run(`INSERT INTO products (name, price, stock) VALUES (?, ?, ?)`, [name, price, stock], function (err) {
-    if (err) {
-      logger.error(err);
-      return res.status(500).json({ error: 'Error creating product' });
+  database.run(
+    `INSERT INTO products (name, price, stock, category_id) VALUES (?, ?, ?, ?)`,
+    [name, price, stock, category_id],
+    function (err) {
+      if (err) {
+        logger.error(err);
+        return res.status(500).json({ error: 'Error creating product' });
+      }
+      res.status(201).json({
+        category_id,
+        id: this.lastID,
+        name,
+        price,
+        stock
+      });
     }
-    res.status(201).json({
-      id: this.lastID,
-      name,
-      price,
-      stock
-    });
-  });
+  );
 };
 
 exports.getProduct = (req, res) => {
