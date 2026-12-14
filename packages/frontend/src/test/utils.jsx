@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
+import { useAuthStore } from '../stores/authStore';
 import { TOKEN } from './mocks/fixtures';
 
 const LocationDisplay = () => {
@@ -23,4 +24,5 @@ export const renderWithRouter = (ui, { route = '/' } = {}) => ({
 export const loginAs = (user = { firstname: 'Ada', role: 'admin' }) => {
   localStorage.setItem('token', TOKEN);
   localStorage.setItem('user', JSON.stringify(user));
+  useAuthStore.getState().syncFromStorage();
 };

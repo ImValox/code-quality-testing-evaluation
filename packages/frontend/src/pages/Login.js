@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -7,8 +6,10 @@ import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import { loginUser } from '../services/api';
+import { useAuthStore } from '../stores/authStore';
 
-const Login = ({ onLogin }) => {
+const Login = () => {
+  const syncFromStorage = useAuthStore((state) => state.syncFromStorage);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -22,7 +23,7 @@ const Login = ({ onLogin }) => {
     }
     try {
       await loginUser(username, password);
-      onLogin();
+      syncFromStorage();
       navigate('/products');
     } catch (err) {
       setError(err.error || 'An error occurred');
@@ -55,10 +56,6 @@ const Login = ({ onLogin }) => {
       </p>
     </Card>
   );
-};
-
-Login.propTypes = {
-  onLogin: PropTypes.func.isRequired
 };
 
 export default Login;

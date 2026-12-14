@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom';
 import { configure } from '@testing-library/react';
 
+import { useAuthStore } from './stores/authStore';
+import { useCartStore } from './stores/cartStore';
+import { useProductStore } from './stores/productStore';
 import { server } from './test/mocks/server';
 
 // Laisse aux findBy/waitFor le temps d'aboutir sur une machine de CI lente (1 s par défaut).
@@ -12,6 +15,9 @@ beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   localStorage.clear();
+  useAuthStore.setState({ isAuthenticated: false });
+  useCartStore.getState().clear();
+  useProductStore.getState().reset();
 });
 
 afterAll(() => server.close());

@@ -7,34 +7,34 @@ import { buttonClasses } from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
-import { getProducts } from '../services/api';
+import { useProductStore } from '../stores/productStore';
 import { isAdmin } from '../utils/roles';
 
 const ProductList = () => {
-  const [products, setProducts] = useState([]);
-  const [error, setError] = useState(null);
+  const rawProducts = useProductStore((state) => state.products);
+  const error = useProductStore((state) => state.error);
+  const fetchProducts = useProductStore((state) => state.fetchProducts);
+  const resetProducts = useProductStore((state) => state.reset);
   const [searchTerm, setSearchTerm] = useState('');
   const [priceFilter, setPriceFilter] = useState('');
   const [stockFilter, setStockFilter] = useState('');
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const data = await getProducts();
-        const processedData = data.map((item) => ({
-          ...item,
-          priceCategory: item.price < 50 ? 'cheap' : item.price < 100 ? 'medium' : 'expensive',
-          searchableText: `${item.name.toLowerCase()} ${item.price} ${item.stock}`,
-          stockStatus: item.stock === 0 ? 'out' : item.stock < 10 ? 'low' : 'available'
-        }));
-        setProducts(processedData);
-      } catch (err) {
-        setError('Failed to load products');
-        console.error(err);
-      }
-    };
     fetchProducts();
-  }, []);
+    // Vide le store en quittant la page (ou après un crash) pour ne pas réafficher des données périmées.
+    return resetProducts;
+  }, [fetchProducts, resetProducts]);
+
+  const products = useMemo(
+    () =>
+      rawProducts.map((item) => ({
+        ...item,
+        priceCategory: item.price < 50 ? 'cheap' : item.price < 100 ? 'medium' : 'expensive',
+        searchableText: `${item.name.toLowerCase()} ${item.price} ${item.stock}`,
+        stockStatus: item.stock === 0 ? 'out' : item.stock < 10 ? 'low' : 'available'
+      })),
+    [rawProducts]
+  );
 
   const filteredProducts = useMemo(() => {
     const searchFiltered = products.filter((product) => {

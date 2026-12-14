@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 
 import App from './App';
+import { useAuthStore } from './stores/authStore';
 import { API_URL, products, TOKEN, users } from './test/mocks/fixtures';
 import { server } from './test/mocks/server';
 import { loginAs } from './test/utils';
@@ -61,6 +62,7 @@ describe('Error boundaries in the application', () => {
     localStorage.setItem('token', TOKEN);
     // Un utilisateur stocké illisible fait échouer JSON.parse dans la barre de navigation.
     localStorage.setItem('user', '{not json');
+    useAuthStore.getState().syncFromStorage();
     renderAppAt('/products');
 
     expect(screen.getByRole('heading', { name: 'Navigation could not be displayed' })).toBeInTheDocument();
