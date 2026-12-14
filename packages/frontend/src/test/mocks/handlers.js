@@ -30,8 +30,12 @@ export const handlers = [
 
   http.get(`${API_URL}/products`, ({ request }) => {
     if (!isAuthorized(request)) return noToken();
-    const category = new URL(request.url).searchParams.get('category');
-    const data = category ? products.filter((product) => product.category_id === Number(category)) : products;
+    const searchParams = new URL(request.url).searchParams;
+    const category = searchParams.get('category');
+    const q = searchParams.get('q')?.toLowerCase();
+    const data = products
+      .filter((product) => !category || product.category_id === Number(category))
+      .filter((product) => !q || product.name.toLowerCase().includes(q));
     return HttpResponse.json({ data, message: 'success' });
   }),
 

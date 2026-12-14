@@ -47,12 +47,19 @@ describe('ProductList', () => {
     await waitFor(() => expect(productNames()).toEqual(['Headphones']));
   });
 
-  it('filters the products with the search field', async () => {
+  it('searches the products through the API once the user stops typing', async () => {
+    const searches = [];
+    server.events.on('request:start', ({ request }) => {
+      const q = new URL(request.url).searchParams.get('q');
+      if (q) searches.push(q);
+    });
     const { user } = await renderList();
 
     await user.type(screen.getByPlaceholderText('Search products...'), 'keyboard');
 
-    expect(productNames()).toEqual(['Keyboard']);
+    await waitFor(() => expect(productNames()).toEqual(['Keyboard']));
+    expect(searches).toEqual(['keyboard']);
+    server.events.removeAllListeners();
   });
 
   it('filters the products by price range', async () => {
@@ -82,8 +89,8 @@ describe('ProductList', () => {
 
     await user.type(screen.getByPlaceholderText('Search products...'), 'zzzzzzzz');
 
+    expect(await screen.findByText('No products found matching your criteria')).toBeInTheDocument();
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
-    expect(screen.getByText('No products found matching your criteria')).toBeInTheDocument();
   });
 
   it('shows the empty state when the API fails', async () => {

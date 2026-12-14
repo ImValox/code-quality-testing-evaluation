@@ -98,6 +98,13 @@ describe('productController (unit)', () => {
       expect(params).toEqual([2]);
     });
 
+    it('searches by name when q is given', () => {
+      const { params, sql } = productController.buildProductQuery({ q: ' lap ' });
+
+      expect(sql).toContain('products.name LIKE ?');
+      expect(params).toEqual(['%lap%']);
+    });
+
     it('has no filter by default', () => {
       expect(productController.buildProductQuery().sql).not.toContain('WHERE');
     });
