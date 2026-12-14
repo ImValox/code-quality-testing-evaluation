@@ -20,7 +20,7 @@ export const renderWithRouter = (ui, { route = '/' } = {}) => ({
   )
 });
 
-export const loginAs = (user = { firstname: 'Ada' }) => {
+export const loginAs = (user = { firstname: 'Ada', role: 'admin' }) => {
   localStorage.setItem('token', TOKEN);
   localStorage.setItem('user', JSON.stringify(user));
 };

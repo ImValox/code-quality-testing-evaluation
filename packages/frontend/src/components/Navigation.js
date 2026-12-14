@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import { logout } from '../services/api';
+import { getStoredUser, isAdmin } from '../utils/roles';
 import ThemeToggle from './ThemeToggle';
 import Button from './ui/Button';
 
@@ -13,7 +14,7 @@ const linkClasses = ({ isActive }) =>
 const Navigation = ({ onLogout }) => {
   const navigate = useNavigate();
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const user = getStoredUser();
 
   const handleLogout = () => {
     logout();
@@ -31,9 +32,11 @@ const Navigation = ({ onLogout }) => {
   return (
     <nav className="mb-6 flex flex-wrap items-center gap-2 rounded-card bg-nav px-4 py-3 sm:gap-x-4">
       <div className="flex flex-1 gap-2">
-        <NavLink className={linkClasses} to="/users">
-          Users
-        </NavLink>
+        {isAdmin() && (
+          <NavLink className={linkClasses} to="/users">
+            Users
+          </NavLink>
+        )}
         <NavLink className={linkClasses} to="/products">
           Products
         </NavLink>

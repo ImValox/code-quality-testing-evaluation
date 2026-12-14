@@ -27,6 +27,14 @@ describe('ProductList', () => {
     expect(screen.getByRole('link', { name: 'Add Product' })).toHaveAttribute('href', '/add-product');
   });
 
+  it('hides the add button for a regular user', async () => {
+    loginAs({ firstname: 'Bob', role: 'user' });
+
+    await renderList();
+
+    expect(screen.queryByRole('link', { name: 'Add Product' })).not.toBeInTheDocument();
+  });
+
   it('filters the products with the search field', async () => {
     const { user } = await renderList();
 

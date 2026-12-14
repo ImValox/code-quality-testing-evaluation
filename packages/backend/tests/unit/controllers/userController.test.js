@@ -51,7 +51,7 @@ describe('userController (unit)', () => {
         ['jdoe', 'hashed-password', 'Jane', 'Doe'],
         expect.any(Function)
       );
-      expect(jwt.sign).toHaveBeenCalledWith({ id: 5 }, expect.any(String), { expiresIn: 86_400 });
+      expect(jwt.sign).toHaveBeenCalledWith({ id: 5, role: 'user' }, expect.any(String), { expiresIn: 86_400 });
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({ auth: true, token: 'signed-token' });
     });
@@ -75,6 +75,7 @@ describe('userController (unit)', () => {
       id: 1,
       lastname: 'User',
       password: 'stored-hash',
+      role: 'admin',
       username: 'admin'
     };
 
@@ -91,12 +92,12 @@ describe('userController (unit)', () => {
         expect.any(Function)
       );
       expect(bcrypt.compareSync).toHaveBeenCalledWith('admin123', 'stored-hash');
-      expect(jwt.sign).toHaveBeenCalledWith({ id: 1 }, expect.any(String), { expiresIn: 86_400 });
+      expect(jwt.sign).toHaveBeenCalledWith({ id: 1, role: 'admin' }, expect.any(String), { expiresIn: 86_400 });
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         auth: true,
         token: 'signed-token',
-        user: { firstname: 'Admin', id: 1, lastname: 'User', username: 'admin' }
+        user: { firstname: 'Admin', id: 1, lastname: 'User', role: 'admin', username: 'admin' }
       });
     });
 
