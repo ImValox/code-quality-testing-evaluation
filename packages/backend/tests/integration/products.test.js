@@ -37,6 +37,18 @@ describe('Products API', () => {
       expect(res.body.data.map((product) => product.name)).toEqual(['Smartphone', 'Headphones']);
     });
 
+    it('sorts and filters the products by price', async () => {
+      const res = await authed(request(app).get('/api/products?sort=price&order=desc&minPrice=50&maxPrice=600'));
+
+      expect(res.body.data.map((product) => product.name)).toEqual(['Smartphone', 'Headphones']);
+    });
+
+    it('rejects an invalid sort (400)', async () => {
+      const res = await authed(request(app).get('/api/products?sort=password'));
+
+      expect(res.status).toBe(400);
+    });
+
     it('requires a token (401)', async () => {
       const res = await request(app).get('/api/products');
 

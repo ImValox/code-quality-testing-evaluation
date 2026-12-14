@@ -1,9 +1,35 @@
 const logger = require('../config/logger');
 const db = require('../db/database');
 
+const SORT_COLUMNS = new Set(['created_at', 'name', 'price', 'stock']);
+const ORDERS = new Set(['asc', 'desc']);
+
 const buildProductQuery = (query = {}) => {
+  const sort = query.sort ?? 'id';
+  if (sort !== 'id' && !SORT_COLUMNS.has(sort)) {
+    return { error: `Invalid sort, expected one of: ${[...SORT_COLUMNS].join(', ')}` };
+  }
+
+  const order = (query.order ?? 'asc').toLowerCase();
+  if (!ORDERS.has(order)) {
+    return { error: 'Invalid order, expected asc or desc' };
+  }
+
   const conditions = [];
   const params = [];
+
+  for (const [key, operator] of [
+    ['minPrice', '>='],
+    ['maxPrice', '<=']
+  ]) {
+    if (query[key] === undefined || query[key] === '') continue;
+    const value = Number(query[key]);
+    if (Number.isNaN(value) || value < 0) {
+      return { error: `Invalid ${key}, expected a positive number` };
+    }
+    conditions.push(`products.price ${operator} ?`);
+    params.push(value);
+  }
 
   if (query.category) {
     conditions.push('products.category_id = ?');
@@ -19,15 +45,21 @@ const buildProductQuery = (query = {}) => {
 
   return {
     params,
-    sql: `SELECT products.*, categories.name AS category_name FROM products LEFT JOIN categories ON categories.id = products.category_id${where}`
+    // `sort` et `order` sont validés ci-dessus : ils peuvent être insérés dans la requête.
+    sql: `SELECT products.*, categories.name AS category_name FROM products LEFT JOIN categories ON categories.id = products.category_id${where} ORDER BY products.${sort} ${order.toUpperCase()}`
   };
 };
 
 exports.buildProductQuery = buildProductQuery;
 
 exports.getAllProducts = (req, res) => {
+  const { error: queryError, params, sql } = buildProductQuery(req.query);
+
+  if (queryError) {
+    return res.status(400).json({ error: queryError });
+  }
+
   const database = db.getDb();
-  const { params, sql } = buildProductQuery(req.query);
 
   database.all(sql, params, async function (error, products) {
     if (error) {

@@ -18,7 +18,9 @@ const ProductList = () => {
   const fetchProducts = useProductStore((state) => state.fetchProducts);
   const resetProducts = useProductStore((state) => state.reset);
   const [searchTerm, setSearchTerm] = useState('');
-  const [priceFilter, setPriceFilter] = useState('');
+  const [sort, setSort] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
   const [stockFilter, setStockFilter] = useState('');
   const [categories, setCategories] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -30,13 +32,22 @@ const ProductList = () => {
   }, []);
 
   const debouncedSearch = useDebounce(searchTerm.trim());
+  const debouncedMinPrice = useDebounce(minPrice);
+  const debouncedMaxPrice = useDebounce(maxPrice);
 
   useEffect(() => {
     const params = {};
     if (categoryFilter) params.category = categoryFilter;
     if (debouncedSearch) params.q = debouncedSearch;
+    if (debouncedMinPrice) params.minPrice = debouncedMinPrice;
+    if (debouncedMaxPrice) params.maxPrice = debouncedMaxPrice;
+    if (sort) {
+      const [column, order] = sort.split('-');
+      params.sort = column;
+      params.order = order;
+    }
     fetchProducts(params);
-  }, [fetchProducts, categoryFilter, debouncedSearch]);
+  }, [fetchProducts, categoryFilter, debouncedSearch, debouncedMinPrice, debouncedMaxPrice, sort]);
 
   // Vide le store en quittant la page (ou après un crash) pour ne pas réafficher des données périmées.
   useEffect(() => resetProducts, [resetProducts]);
@@ -45,30 +56,13 @@ const ProductList = () => {
     () =>
       rawProducts.map((item) => ({
         ...item,
-        priceCategory: item.price < 50 ? 'cheap' : item.price < 100 ? 'medium' : 'expensive',
         stockStatus: item.stock === 0 ? 'out' : item.stock < 10 ? 'low' : 'available'
       })),
     [rawProducts]
   );
 
   const filteredProducts = useMemo(() => {
-    const priceFiltered = products.filter((product) => {
-      if (!priceFilter) return true;
-
-      const price = parseFloat(product.price);
-      switch (priceFilter) {
-        case 'low':
-          return price < 50 && product.priceCategory === 'cheap';
-        case 'medium':
-          return price >= 50 && price < 100 && product.priceCategory === 'medium';
-        case 'high':
-          return price >= 100 && product.priceCategory === 'expensive';
-        default:
-          return true;
-      }
-    });
-
-    return priceFiltered.filter((product) => {
+    return products.filter((product) => {
       if (!stockFilter) return true;
 
       const stockNum = parseInt(product.stock);
@@ -84,7 +78,7 @@ const ProductList = () => {
           return true;
       }
     });
-  }, [products, priceFilter, stockFilter]);
+  }, [products, stockFilter]);
 
   return (
     <section>
@@ -107,12 +101,24 @@ const ProductList = () => {
           type="text"
           value={searchTerm}
         />
-        <Select hideLabel label="Filter by price" onChange={(e) => setPriceFilter(e.target.value)} value={priceFilter}>
-          <option value="">All Prices</option>
-          <option value="low">Low (&lt; $50)</option>
-          <option value="medium">Medium ($50 - $100)</option>
-          <option value="high">High (&gt; $100)</option>
-        </Select>
+        <Input
+          hideLabel
+          label="Minimum price"
+          min="0"
+          onChange={(e) => setMinPrice(e.target.value)}
+          placeholder="Min price"
+          type="number"
+          value={minPrice}
+        />
+        <Input
+          hideLabel
+          label="Maximum price"
+          min="0"
+          onChange={(e) => setMaxPrice(e.target.value)}
+          placeholder="Max price"
+          type="number"
+          value={maxPrice}
+        />
         <Select
           hideLabel
           label="Filter by category"
@@ -131,6 +137,13 @@ const ProductList = () => {
           <option value="out">Out of Stock</option>
           <option value="low">Low Stock</option>
           <option value="available">Available</option>
+        </Select>
+        <Select hideLabel label="Sort products" onChange={(e) => setSort(e.target.value)} value={sort}>
+          <option value="">Default order</option>
+          <option value="name-asc">Name (A-Z)</option>
+          <option value="price-asc">Price (low to high)</option>
+          <option value="price-desc">Price (high to low)</option>
+          <option value="stock-desc">Stock (high to low)</option>
         </Select>
       </div>
 
