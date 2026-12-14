@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 
+const { env } = require('../config/env');
+
 const auth = (req, res, next) => {
   const token = req.headers.authorization;
 
@@ -8,7 +10,7 @@ const auth = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token.split(' ', 2)[1], 'your-super-secret-key-that-should-not-be-hardcoded');
+    const decoded = jwt.verify(token.split(' ', 2)[1], env.JWT_SECRET);
 
     req.user = decoded;
     next();

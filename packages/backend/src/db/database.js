@@ -1,11 +1,11 @@
 const sqlite3 = require('sqlite3').verbose();
-const path = require('node:path');
 
+const { env } = require('../config/env');
 const initDatabase = require('./migrations/init');
 
 const state = { db: null };
 
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'database.sqlite');
+const DB_PATH = env.DB_PATH;
 
 const connect = async () => {
   if (state.db) {

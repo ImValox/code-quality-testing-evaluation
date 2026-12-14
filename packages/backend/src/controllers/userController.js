@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+const { env } = require('../config/env');
 const db = require('../db/database');
 
 exports.registerUser = (req, res) => {
@@ -19,8 +20,8 @@ exports.registerUser = (req, res) => {
         return res.status(500).json({ error: 'Error creating user' });
       }
 
-      const token = jwt.sign({ id: this.lastID }, 'your-super-secret-key-that-should-not-be-hardcoded', {
-        expiresIn: 86_400
+      const token = jwt.sign({ id: this.lastID }, env.JWT_SECRET, {
+        expiresIn: env.JWT_EXPIRES_IN
       });
 
       res.status(201).json({ auth: true, token });
@@ -40,8 +41,8 @@ exports.loginUser = (req, res) => {
     const passwordIsValid = bcrypt.compareSync(password, user.password);
     if (!passwordIsValid) return res.status(401).json({ auth: false, token: null });
 
-    const token = jwt.sign({ id: user.id }, 'your-super-secret-key-that-should-not-be-hardcoded', {
-      expiresIn: 86_400
+    const token = jwt.sign({ id: user.id }, env.JWT_SECRET, {
+      expiresIn: env.JWT_EXPIRES_IN
     });
 
     res.status(200).json({

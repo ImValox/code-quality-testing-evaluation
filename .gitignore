@@ -4,8 +4,9 @@ build/
 dist/
 coverage/
 *.log
-.env
-.env.local
+.env*
+!.env.example
+!packages/backend/.env.test
 TASKS_ROADMAP.md
 node_modules.nosync
 *.nosync

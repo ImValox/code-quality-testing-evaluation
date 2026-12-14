@@ -1,4 +1,5 @@
 const app = require('./app');
+const { env } = require('./config/env');
 const db = require('./db/database');
 
 process.on('uncaughtException', (err) => {
@@ -11,7 +12,7 @@ process.on('unhandledRejection', (err) => {
   process.exit(1);
 });
 
-const port = process.env.PORT || 3001;
+const port = env.PORT;
 
 // Start server only after the database is connected
 const startServer = async () => {
