@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const { env } = require('../config/env');
+const logger = require('../config/logger');
 const db = require('../db/database');
 
 exports.registerUser = (req, res) => {
@@ -16,7 +17,7 @@ exports.registerUser = (req, res) => {
     [username, hashedPassword, firstname, lastname],
     function (err) {
       if (err) {
-        console.error(err);
+        logger.error(err);
         return res.status(500).json({ error: 'Error creating user' });
       }
 
@@ -63,7 +64,7 @@ exports.getAllUsers = (req, res) => {
 
   database.all(`SELECT id, username, firstname, lastname, created_at FROM users`, [], (err, users) => {
     if (err) {
-      console.error(err);
+      logger.error(err);
       return res.status(500).json({ error: 'Error getting users' });
     }
     res.json(users);

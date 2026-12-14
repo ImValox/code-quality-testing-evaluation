@@ -1,6 +1,7 @@
 const sqlite3 = require('sqlite3').verbose();
 
 const { env } = require('../config/env');
+const logger = require('../config/logger');
 const initDatabase = require('./migrations/init');
 
 const state = { db: null };
@@ -18,32 +19,32 @@ const connect = async () => {
 
       if (fs.existsSync(DB_PATH)) {
         const stats = fs.statSync(DB_PATH);
-        console.log('Database file size:', stats.size, 'bytes');
+        logger.debug({ size: stats.size }, 'Database file size');
 
         const files = fs.readdirSync(__dirname);
-        console.log('Files in db directory:', files.length);
+        logger.debug({ files: files.length }, 'Files in db directory');
       }
 
       state.db = new sqlite3.Database(DB_PATH, async (err) => {
         if (err) {
-          console.error('Error connecting to database:', err);
+          logger.error({ err }, 'Error connecting to database');
           reject(err);
           return;
         }
 
-        console.log('Connected to SQLite database');
+        logger.info('Connected to SQLite database');
 
         try {
           await initDatabase(state.db);
-          console.log('Database initialized');
+          logger.info('Database initialized');
           resolve(state.db);
         } catch (error) {
-          console.error('Error initializing database:', error);
+          logger.error({ err: error }, 'Error initializing database');
           reject(error);
         }
       });
     } catch (error) {
-      console.error('Failed to create database connection:', error);
+      logger.error({ err: error }, 'Failed to create database connection');
       reject(error);
     }
   });
@@ -66,7 +67,7 @@ const closeConnection = () => {
 
     state.db.close((err) => {
       if (err) {
-        console.error('Error closing database:', err);
+        logger.error({ err }, 'Error closing database');
         reject(err);
         return;
       }

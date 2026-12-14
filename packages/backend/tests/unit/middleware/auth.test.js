@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const { env } = require('../../../src/config/env');
+const logger = require('../../../src/config/logger');
 const auth = require('../../../src/middleware/auth');
 const { mockRequest, mockResponse } = require('../../helpers/http');
 
@@ -15,7 +16,7 @@ describe('auth middleware', () => {
   beforeEach(() => {
     next = jest.fn();
     res = mockResponse();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(logger, 'warn');
   });
 
   afterEach(() => {
@@ -59,7 +60,10 @@ describe('auth middleware', () => {
 
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(401);
-    expect(console.error).toHaveBeenCalledWith('Auth error:', expect.objectContaining({ name: 'TokenExpiredError' }));
+    expect(logger.warn).toHaveBeenCalledWith(
+      { err: expect.objectContaining({ name: 'TokenExpiredError' }) },
+      'Auth error'
+    );
   });
 
   it('responds 401 for a token signed with another secret', () => {

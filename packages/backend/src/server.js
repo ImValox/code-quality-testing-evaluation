@@ -1,14 +1,15 @@
 const app = require('./app');
 const { env } = require('./config/env');
+const logger = require('./config/logger');
 const db = require('./db/database');
 
 process.on('uncaughtException', (err) => {
-  console.error('Uncaught Exception:', err);
+  logger.fatal({ err }, 'Uncaught Exception');
   process.exit(1);
 });
 
 process.on('unhandledRejection', (err) => {
-  console.error('Unhandled Rejection:', err);
+  logger.fatal({ err }, 'Unhandled Rejection');
   process.exit(1);
 });
 
@@ -20,16 +21,16 @@ const startServer = async () => {
     await db.connect();
 
     const server = app.listen(port, () => {
-      console.log(`Server is running on port ${port}`);
+      logger.info(`Server is running on port ${port}`);
     });
 
     server.on('error', (err) => {
-      console.error('Server error:', err);
+      logger.error({ err }, 'Server error');
       process.exit(1);
     });
 
     process.on('SIGTERM', () => {
-      console.info('SIGTERM signal received.');
+      logger.info('SIGTERM signal received.');
       server.close(async () => {
         try {
           await db.closeConnection();
@@ -40,7 +41,7 @@ const startServer = async () => {
       });
     });
   } catch (error) {
-    console.error('Failed to start server:', error);
+    logger.fatal({ err: error }, 'Failed to start server');
     process.exit(1);
   }
 };
