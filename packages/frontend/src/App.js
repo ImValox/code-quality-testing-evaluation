@@ -12,22 +12,16 @@ import Login from './pages/Login';
 import ProductList from './pages/ProductList';
 import Register from './pages/Register';
 import UserList from './pages/UserList';
+import { useAuthStore } from './stores/authStore';
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = React.useState(!!localStorage.getItem('token'));
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const syncFromStorage = useAuthStore((state) => state.syncFromStorage);
 
   React.useEffect(() => {
-    const handleStorageChange = () => {
-      setIsAuthenticated(!!localStorage.getItem('token'));
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  const refreshAuth = React.useCallback(() => {
-    setIsAuthenticated(!!localStorage.getItem('token'));
-  }, []);
+    window.addEventListener('storage', syncFromStorage);
+    return () => window.removeEventListener('storage', syncFromStorage);
+  }, [syncFromStorage]);
 
   return (
     <ErrorBoundary>
@@ -35,7 +29,7 @@ function App() {
         <div className="mx-auto min-h-screen max-w-5xl px-4 py-6">
           {isAuthenticated ? (
             <SectionBoundary name="Navigation">
-              <Navigation onLogout={refreshAuth} />
+              <Navigation />
             </SectionBoundary>
           ) : (
             <div className="mb-6 flex justify-end">
@@ -47,7 +41,7 @@ function App() {
               <Route
                 element={
                   <SectionBoundary name="Login page">
-                    <Login onLogin={refreshAuth} />
+                    <Login />
                   </SectionBoundary>
                 }
                 path="/login"

@@ -1,7 +1,7 @@
-import PropTypes from 'prop-types';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import { logout } from '../services/api';
+import { useAuthStore } from '../stores/authStore';
 import { getStoredUser, isAdmin } from '../utils/roles';
 import ThemeToggle from './ThemeToggle';
 import Button from './ui/Button';
@@ -11,14 +11,15 @@ const linkClasses = ({ isActive }) =>
     isActive ? 'bg-on-nav/15' : ''
   }`;
 
-const Navigation = ({ onLogout }) => {
+const Navigation = () => {
+  const syncFromStorage = useAuthStore((state) => state.syncFromStorage);
   const navigate = useNavigate();
 
   const user = getStoredUser();
 
   const handleLogout = () => {
     logout();
-    onLogout();
+    syncFromStorage();
     navigate('/login');
   };
 
@@ -51,10 +52,6 @@ const Navigation = ({ onLogout }) => {
       </div>
     </nav>
   );
-};
-
-Navigation.propTypes = {
-  onLogout: PropTypes.func.isRequired
 };
 
 export default Navigation;
