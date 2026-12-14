@@ -75,10 +75,10 @@ export const getProducts = async (params = {}) => {
       });
     }
 
-    return processedProducts;
+    return { pagination: response.data.pagination ?? null, products: processedProducts };
   } catch (err) {
     console.error('Error fetching products:', err);
-    return [];
+    return { pagination: null, products: [] };
   }
 };
 

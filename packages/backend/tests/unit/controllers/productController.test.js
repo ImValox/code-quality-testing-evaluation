@@ -7,6 +7,10 @@ const productController = require('../../../src/controllers/productController');
 const db = require('../../../src/db/database');
 const { flushPromises, mockRequest, mockResponse } = require('../../helpers/http');
 
+// La requête de comptage (pagination) est la seule à utiliser la jointure sur les catégories.
+const withCount = (total, detail) => (sql, params, callback) =>
+  sql.includes('LEFT JOIN') ? callback(null, { total }) : detail(sql, params, callback);
+
 describe('productController (unit)', () => {
   let database;
 
@@ -30,43 +34,55 @@ describe('productController (unit)', () => {
         { id: 2, name: 'Mouse', price: 19.99, stock: 50 }
       ];
       database.all.mockImplementation((_sql, _params, callback) => callback(null, products));
-      database.get.mockImplementation((sql, params, callback) => {
-        if (sql.includes('COUNT')) {
-          return callback(null, { total: params[0] > 100 ? 2 : 1 });
-        }
-        return callback(null, { avg: 509.99 });
-      });
+      database.get.mockImplementation(
+        withCount(2, (sql, params, callback) => {
+          if (sql.includes('COUNT')) {
+            return callback(null, { total: params[0] > 100 ? 2 : 1 });
+          }
+          return callback(null, { avg: 509.99 });
+        })
+      );
       const res = mockResponse();
 
       productController.getAllProducts(mockRequest(), res);
       await flushPromises();
 
-      expect(database.all).toHaveBeenCalledWith(expect.stringContaining('FROM products'), [], expect.any(Function));
+      expect(database.all).toHaveBeenCalledWith(
+        expect.stringContaining('LIMIT ? OFFSET ?'),
+        [10, 0],
+        expect.any(Function)
+      );
       expect(res.status).not.toHaveBeenCalled();
       expect(res.json).toHaveBeenCalledWith({
         data: [
           { avgPrice: 509.99, cheaperCount: 2, id: 1, name: 'Laptop', price: 999.99, stock: 10 },
           { avgPrice: 509.99, cheaperCount: 1, id: 2, name: 'Mouse', price: 19.99, stock: 50 }
         ],
-        message: 'success'
+        message: 'success',
+        pagination: { limit: 10, page: 1, total: 2, totalPages: 1 }
       });
     });
 
     it('returns an empty list when there are no products', async () => {
       database.all.mockImplementation((_sql, _params, callback) => callback(null, []));
+      database.get.mockImplementation(withCount(0, jest.fn()));
       const res = mockResponse();
 
       productController.getAllProducts(mockRequest(), res);
       await flushPromises();
 
-      expect(database.get).not.toHaveBeenCalled();
-      expect(res.json).toHaveBeenCalledWith({ data: [], message: 'success' });
+      expect(database.get).toHaveBeenCalledTimes(1);
+      expect(res.json).toHaveBeenCalledWith({
+        data: [],
+        message: 'success',
+        pagination: { limit: 10, page: 1, total: 0, totalPages: 0 }
+      });
     });
 
     it('keeps the product without details when the detail queries fail', async () => {
       const products = [{ id: 1, name: 'Laptop', price: 999.99, stock: 10 }];
       database.all.mockImplementation((_sql, _params, callback) => callback(null, products));
-      database.get.mockImplementation((_sql, _params, callback) => callback(new Error('boom')));
+      database.get.mockImplementation(withCount(1, (_sql, _params, callback) => callback(new Error('boom'))));
       const res = mockResponse();
 
       productController.getAllProducts(mockRequest(), res);
@@ -74,8 +90,32 @@ describe('productController (unit)', () => {
 
       expect(res.json).toHaveBeenCalledWith({
         data: [{ id: 1, name: 'Laptop', price: 999.99, stock: 10 }],
-        message: 'success'
+        message: 'success',
+        pagination: { limit: 10, page: 1, total: 1, totalPages: 1 }
       });
+    });
+
+    it('applies page and limit to the query', async () => {
+      database.all.mockImplementation((_sql, _params, callback) => callback(null, []));
+      database.get.mockImplementation(withCount(25, jest.fn()));
+      const res = mockResponse();
+
+      productController.getAllProducts(mockRequest({ query: { limit: '5', page: '3' } }), res);
+      await flushPromises();
+
+      expect(database.all).toHaveBeenCalledWith(expect.any(String), [5, 10], expect.any(Function));
+      expect(res.json.mock.calls[0][0].pagination).toEqual({ limit: 5, page: 3, total: 25, totalPages: 5 });
+    });
+
+    it('responds 400 when the count query fails', async () => {
+      database.get.mockImplementation((_sql, _params, callback) => callback(new Error('SQLITE_ERROR')));
+      const res = mockResponse();
+
+      productController.getAllProducts(mockRequest(), res);
+      await flushPromises();
+
+      expect(database.all).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(400);
     });
 
     it('responds 400 for invalid query params', async () => {
@@ -88,6 +128,7 @@ describe('productController (unit)', () => {
     });
 
     it('responds 400 with the error message when the query fails', async () => {
+      database.get.mockImplementation(withCount(1, jest.fn()));
       database.all.mockImplementation((_sql, _params, callback) => callback(new Error('SQLITE_ERROR')));
       const res = mockResponse();
 
@@ -123,7 +164,7 @@ describe('productController (unit)', () => {
       });
 
       expect(sql).toContain('WHERE products.price >= ? AND products.price <= ?');
-      expect(sql).toMatch(/ORDER BY products.price DESC$/);
+      expect(sql).toContain('ORDER BY products.price DESC');
       expect(params).toEqual([10, 500]);
     });
 
@@ -131,7 +172,10 @@ describe('productController (unit)', () => {
       [{ sort: 'password' }, /Invalid sort/],
       [{ order: 'up' }, /Invalid order/],
       [{ minPrice: 'abc' }, /Invalid minPrice/],
-      [{ maxPrice: '-1' }, /Invalid maxPrice/]
+      [{ maxPrice: '-1' }, /Invalid maxPrice/],
+      [{ page: '0' }, /Invalid pagination/],
+      [{ limit: 'abc' }, /Invalid pagination/],
+      [{ limit: '500' }, /Invalid pagination/]
     ])('rejects invalid params %j', (query, message) => {
       expect(productController.buildProductQuery(query).error).toMatch(message);
     });
